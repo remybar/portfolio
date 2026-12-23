@@ -5,6 +5,8 @@ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import logger from '@adonisjs/core/services/logger'
 import env from '#start/env'
 
+const maxAttempts = 3
+
 export async function enqueueFile(
   fileId: string,
   client: TransactionClientContract | typeof db = db
@@ -34,7 +36,8 @@ async function processFile(fileId: string) {
 export async function runNextFile() {
   // La réservation est visible avant le traitement. Après un arrêt brutal,
   // PostgreSQL libère le verrou et la réservation redevient éligible.
-  const { rows } = await db.rawQuery(`
+  const { rows } = await db.rawQuery(
+    `
     WITH candidate AS (
       SELECT file_id FROM file_jobs
       WHERE state = 'pending'
@@ -42,11 +45,13 @@ export async function runNextFile() {
       ORDER BY file_id LIMIT 1 FOR UPDATE SKIP LOCKED
     )
     UPDATE file_jobs j SET
-      state = CASE WHEN attempts = 3 THEN 'failed' ELSE 'processing' END,
-      attempts = least(attempts + 1, 3), claimed_at = now()
+      state = CASE WHEN attempts = ? THEN 'failed' ELSE 'processing' END,
+      attempts = least(attempts + 1, ?), claimed_at = now()
     FROM candidate c WHERE j.file_id = c.file_id
     RETURNING j.file_id, j.claimed_at::text AS token, j.state, j.attempts
-  `)
+  `,
+    [maxAttempts, maxAttempts]
+  )
   const job = rows[0]
   if (!job) return false
   if (job.state === 'failed') return true
@@ -69,7 +74,7 @@ export async function runNextFile() {
       await trx
         .from('file_jobs')
         .where('file_id', job.file_id)
-        .update({ state: job.attempts === 3 ? 'failed' : 'pending' })
+        .update({ state: job.attempts === maxAttempts ? 'failed' : 'pending' })
       return
     }
     await trx

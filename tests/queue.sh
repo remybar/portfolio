@@ -34,6 +34,7 @@ job enqueue 2
 await_state 2 failed
 job retry 2
 await_state 2 available
+reservation=$(sql 'SELECT claimed_at FROM file_jobs WHERE file_id = 2')
 job retry 2
 job enqueue 2
-test "$(sql 'SELECT attempts, byte_size FROM file_jobs WHERE file_id = 2')" = '1|5'
+test "$(sql 'SELECT state, attempts, byte_size, claimed_at FROM file_jobs WHERE file_id = 2')" = "available|1|5|$reservation"
