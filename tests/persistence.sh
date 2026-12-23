@@ -24,6 +24,14 @@ sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 compose build web
 start
 if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
+check_auth() {
+  OWNER_EMAIL=owner@example.test OWNER_PASSWORD='test initial 123456' \
+    compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+  OWNER_EMAIL=other@example.test OWNER_PASSWORD='test modifié 654321' \
+    compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+  node tests/auth.mjs "$url"
+}
+if [ "${1:-}" = auth ]; then check_auth; exit 0; fi
 sql "CREATE TABLE witness (value text); INSERT INTO witness VALUES ('p01')"
 compose exec -T web sh -c 'echo p01 > "$PRIVATE_STORAGE/witness"'
 start
@@ -32,6 +40,7 @@ for service in web worker; do
   test "$(compose exec -T "$service" sh -c 'cat "$PRIVATE_STORAGE/witness"')" = p01
 done
 test "$(curl -s -o /dev/null -w '%{http_code}' "$url/witness")" = 404
+check_auth
 source tests/queue.sh
 compose stop worker
 for attempt in {1..30}; do

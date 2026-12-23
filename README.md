@@ -1,6 +1,6 @@
 # portfolio
 
-P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
+P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
 
 ## Premier lancement sur Mac
 
@@ -47,7 +47,29 @@ docker compose exec web node ace file:job retry 42
 
 Les états sont `pending` (En attente), `processing` (En traitement), `available` (Disponible) et `failed` (En erreur). Une réservation compte pour un essai, même en cas d’arrêt brutal. Le verrou PostgreSQL protège les lectures longues. Une réservation sans verrou est récupérable cinq secondes après son début. Après trois essais infructueux, seule la relance manuelle remet le compteur à zéro. Un nouvel envoi du même identifiant reste sans effet.
 
-## Vérifier P01 et P02
+## Installer le propriétaire (P03)
+
+Après le démarrage de Compose, exécuter une fois la commande suivante. Saisir une adresse e-mail et un mot de passe de 15 à 256 caractères. La saisie du mot de passe reste masquée. Les deux variables ne sont transmises qu’à la commande d’installation.
+
+```bash
+(
+  printf 'Adresse e-mail : '
+  read -r OWNER_EMAIL
+  printf 'Mot de passe : '
+  IFS= read -rs OWNER_PASSWORD
+  printf '\n'
+  export OWNER_EMAIL OWNER_PASSWORD
+  docker compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+)
+```
+
+La commande ne remplace jamais le compte existant, même avec d’autres identifiants. Il n’y a pas d’inscription publique. Utiliser l’icône de connexion sur la page de contrôle ou ouvrir [/login](http://localhost:3344/login). La page [/gestion](http://localhost:3344/gestion) reprend l’état des services avec une commande de déconnexion.
+
+La session expire après deux heures d’inactivité. Son cookie est limité à la session du navigateur. « Se souvenir de moi » ajoute un jeton de 30 jours, renouvelé lors d’une reconnexion automatique. La déconnexion invalide la session et le jeton de ce navigateur. Hors de la boucle locale, servir le site en HTTPS pour les cookies sécurisés.
+
+Après cinq échecs en une minute depuis la même adresse IP, attendre la fin de la minute avant de réessayer. Une connexion réussie remet le compteur à zéro. L’adresse est celle que voit le serveur web. Derrière un proxy, vérifier cette identification avant le déploiement.
+
+## Vérifier P01 à P03
 
 ```bash
 pnpm typecheck
@@ -59,6 +81,8 @@ pnpm test
 Le test utilise un projet Compose aléatoire avec ses propres secrets, un port dynamique et deux volumes neufs. Il écrit un témoin SQL et un fichier privé, recrée les conteneurs, vérifie les données et la lecture du fichier depuis les deux services, puis supprime les volumes de test.
 
 Pour cibler P02, lancer `bash tests/persistence.sh queue`. Le scénario interrompt le worker en pleine lecture, vérifie la reprise, puis provoque trois erreurs sur un autre fichier et vérifie la relance sans doublon.
+
+Pour cibler P03, lancer `bash tests/persistence.sh auth`. Le test crée deux fois le propriétaire avec des identifiants fictifs différents puis vérifie par HTTP les accès, la protection CSRF, la mémorisation, la déconnexion et la limite des essais.
 
 ## Repères
 
