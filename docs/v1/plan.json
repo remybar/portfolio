@@ -1,0 +1,396 @@
+[
+  {
+    "id": "P01",
+    "title": "Démarrer l’application et ses deux processus",
+    "effort": "M",
+    "stage": 1,
+    "requires": [],
+    "decisions": [
+      "Q29",
+      "Q27"
+    ],
+    "path": "issues/P01.md"
+  },
+  {
+    "id": "P02",
+    "title": "Exécuter des tâches durables dans PostgreSQL",
+    "effort": "L",
+    "stage": 1,
+    "requires": [
+      "P01"
+    ],
+    "decisions": [
+      "Q30",
+      "Q31"
+    ],
+    "path": "issues/P02.md"
+  },
+  {
+    "id": "P03",
+    "title": "Créer le compte unique et protéger la gestion",
+    "effort": "M",
+    "stage": 1,
+    "requires": [
+      "P01"
+    ],
+    "decisions": [
+      "Q25",
+      "Q01"
+    ],
+    "path": "issues/P03.md"
+  },
+  {
+    "id": "P04",
+    "title": "Accepter un premier dessin privé et détecter les doublons",
+    "effort": "L",
+    "stage": 1,
+    "requires": [
+      "P02",
+      "P03"
+    ],
+    "decisions": [
+      "Q04",
+      "Q05",
+      "Q16",
+      "Q23",
+      "Q40"
+    ],
+    "path": "issues/P04.md"
+  },
+  {
+    "id": "P05",
+    "title": "Générer les quatre aperçus et vérifier les formats réels",
+    "effort": "L",
+    "stage": 1,
+    "requires": [
+      "P04"
+    ],
+    "decisions": [
+      "Q16",
+      "Q17",
+      "Q18",
+      "Q30",
+      "Q40"
+    ],
+    "path": "issues/P05.md"
+  },
+  {
+    "id": "P06",
+    "title": "Consulter le premier dessin et suivre son traitement",
+    "effort": "M",
+    "stage": 1,
+    "requires": [
+      "P05"
+    ],
+    "decisions": [
+      "Q05",
+      "Q12",
+      "Q17",
+      "Q24",
+      "Q32"
+    ],
+    "path": "issues/P06.md"
+  },
+  {
+    "id": "P07",
+    "title": "Organiser une série et choisir sa couverture",
+    "effort": "M",
+    "stage": 2,
+    "requires": [
+      "P06"
+    ],
+    "decisions": [
+      "Q03",
+      "Q06",
+      "Q13",
+      "Q15",
+      "Q38"
+    ],
+    "path": "issues/P07.md"
+  },
+  {
+    "id": "P08",
+    "title": "Appliquer les droits à toutes les images et données publiques",
+    "effort": "L",
+    "stage": 2,
+    "requires": [
+      "P07"
+    ],
+    "decisions": [
+      "Q01",
+      "Q02",
+      "Q06",
+      "Q18",
+      "Q38"
+    ],
+    "path": "issues/P08.md"
+  },
+  {
+    "id": "P09",
+    "title": "Publier une galerie avec des liens stables et un référencement facultatif",
+    "effort": "M",
+    "stage": 2,
+    "requires": [
+      "P08"
+    ],
+    "decisions": [
+      "Q01",
+      "Q18",
+      "Q33",
+      "Q34"
+    ],
+    "path": "issues/P09.md"
+  },
+  {
+    "id": "P10",
+    "title": "Gérer le compte et les sessions",
+    "effort": "M",
+    "stage": 2,
+    "requires": [
+      "P03"
+    ],
+    "decisions": [
+      "Q25"
+    ],
+    "path": "issues/P10.md"
+  },
+  {
+    "id": "P11",
+    "title": "Mettre à la corbeille, restaurer et purger à 30 jours",
+    "effort": "L",
+    "stage": 2,
+    "requires": [
+      "P08"
+    ],
+    "decisions": [
+      "Q19",
+      "Q20",
+      "Q38"
+    ],
+    "path": "issues/P11.md"
+  },
+  {
+    "id": "P12",
+    "title": "Remplacer une image sans perdre sa fiche",
+    "effort": "L",
+    "stage": 2,
+    "requires": [
+      "P08",
+      "P11"
+    ],
+    "decisions": [
+      "Q23",
+      "Q37"
+    ],
+    "path": "issues/P12.md"
+  },
+  {
+    "id": "P13",
+    "title": "Importer un lot depuis la tablette ou l’ordinateur",
+    "effort": "L",
+    "stage": 3,
+    "requires": [
+      "P07"
+    ],
+    "decisions": [
+      "Q04",
+      "Q05",
+      "Q39",
+      "Q40"
+    ],
+    "path": "issues/P13.md"
+  },
+  {
+    "id": "P14",
+    "title": "Reprendre les transferts après une coupure",
+    "effort": "L",
+    "stage": 3,
+    "requires": [
+      "P13"
+    ],
+    "decisions": [
+      "Q23",
+      "Q24",
+      "Q30",
+      "Q32"
+    ],
+    "path": "issues/P14.md"
+  },
+  {
+    "id": "P15",
+    "title": "Saisir, hériter et administrer les tags",
+    "effort": "M",
+    "stage": 3,
+    "requires": [
+      "P07",
+      "P13"
+    ],
+    "decisions": [
+      "Q04",
+      "Q07",
+      "Q22"
+    ],
+    "path": "issues/P15.md"
+  },
+  {
+    "id": "P16",
+    "title": "Filtrer et rechercher dans les deux vues",
+    "effort": "L",
+    "stage": 3,
+    "requires": [
+      "P09",
+      "P15"
+    ],
+    "decisions": [
+      "Q07",
+      "Q08",
+      "Q09",
+      "Q10"
+    ],
+    "path": "issues/P16.md"
+  },
+  {
+    "id": "P17",
+    "title": "Modifier plusieurs dessins par sélection",
+    "effort": "M",
+    "stage": 3,
+    "requires": [
+      "P11",
+      "P15"
+    ],
+    "decisions": [
+      "Q03",
+      "Q07",
+      "Q21"
+    ],
+    "path": "issues/P17.md"
+  },
+  {
+    "id": "P18",
+    "title": "Trier, épingler et ordonner les planches",
+    "effort": "M",
+    "stage": 3,
+    "requires": [
+      "P16"
+    ],
+    "decisions": [
+      "Q06",
+      "Q14",
+      "Q38"
+    ],
+    "path": "issues/P18.md"
+  },
+  {
+    "id": "P19",
+    "title": "Afficher la grille, la mosaïque, le carrousel et la chronologie",
+    "effort": "L",
+    "stage": 4,
+    "requires": [
+      "P18"
+    ],
+    "decisions": [
+      "Q08",
+      "Q11",
+      "Q13",
+      "Q36"
+    ],
+    "path": "issues/P19.md"
+  },
+  {
+    "id": "P20",
+    "title": "Naviguer de la fiche au plein écran",
+    "effort": "M",
+    "stage": 4,
+    "requires": [
+      "P19",
+      "P12"
+    ],
+    "decisions": [
+      "Q12",
+      "Q13",
+      "Q18",
+      "Q36"
+    ],
+    "path": "issues/P20.md"
+  },
+  {
+    "id": "P21",
+    "title": "Finaliser la navigation Yoru sur les trois formats d’écran",
+    "effort": "M",
+    "stage": 4,
+    "requires": [
+      "P10",
+      "P17",
+      "P20"
+    ],
+    "decisions": [
+      "Q01",
+      "Q11",
+      "Q25",
+      "Q35"
+    ],
+    "path": "issues/P21.md"
+  },
+  {
+    "id": "P22",
+    "title": "Enregistrer les préférences et présenter le stockage",
+    "effort": "M",
+    "stage": 4,
+    "requires": [
+      "P21"
+    ],
+    "decisions": [
+      "Q05",
+      "Q26",
+      "Q27",
+      "Q28",
+      "Q33"
+    ],
+    "path": "issues/P22.md"
+  },
+  {
+    "id": "P23",
+    "title": "Préparer le déploiement sur le VPS Infomaniak",
+    "effort": "M",
+    "stage": 4,
+    "requires": [
+      "P22",
+      "P14"
+    ],
+    "decisions": [
+      "Q27",
+      "Q28",
+      "Q29",
+      "Q30",
+      "Q31",
+      "Q40"
+    ],
+    "path": "issues/P23.md"
+  },
+  {
+    "id": "P24",
+    "title": "Exécuter la recette transversale de V1",
+    "effort": "M",
+    "stage": 4,
+    "requires": [
+      "P23"
+    ],
+    "decisions": [
+      "Q01",
+      "Q02",
+      "Q04",
+      "Q08",
+      "Q12",
+      "Q18",
+      "Q19",
+      "Q20",
+      "Q24",
+      "Q28",
+      "Q32",
+      "Q37",
+      "Q38",
+      "Q40"
+    ],
+    "path": "issues/P24.md"
+  }
+]
