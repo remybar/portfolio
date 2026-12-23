@@ -13,6 +13,7 @@ x-app: &app
     DB_USER: portfolio
     DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
     WORKER_TIMEOUT_SECONDS: 15
+    WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-2}
     PRIVATE_STORAGE: /data/private
   volumes:
     - private:/data/private

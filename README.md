@@ -1,6 +1,6 @@
 # portfolio
 
-P01 fournit une page de contrôle locale, un serveur web et un worker. La file durable relève de P02. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
+P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
 
 ## Premier lancement sur Mac
 
@@ -31,7 +31,23 @@ Compose fournit les autres variables validées dans `start/env.ts`. Seul le web 
 
 Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. Pour arrêter les services en conservant les volumes, utiliser `docker compose down`. Après modification du code, reconstruire avec `docker compose build web`, puis relancer avec `docker compose up -d --wait`.
 
-## Vérifier P01
+## File de fichiers (P02)
+
+Le worker utilise l’adaptateur PostgreSQL de Lucid. Régler `WORKER_CONCURRENCY` dans `.env` entre 1 et 8 (2 par défaut, pour laisser des connexions libres au suivi). Recréer le worker après modification.
+
+Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import pourra appeler `enqueueFile(id, trx)` dans sa transaction. Le worker lit intégralement `$PRIVATE_STORAGE/originals/<id>` et enregistre la taille avec le succès. Ce traitement de P02 ne valide pas les formats et ne produit aucun aperçu. P05 devra terminer tous les dérivés avant de rendre une version publiable.
+
+Pour un fichier privé déjà présent, par exemple l’identifiant 42, utiliser ces commandes locales.
+
+```bash
+docker compose exec web node ace file:job enqueue 42
+docker compose exec postgres psql -U portfolio -c 'SELECT * FROM file_jobs WHERE file_id = 42'
+docker compose exec web node ace file:job retry 42
+```
+
+Les états sont `pending` (En attente), `processing` (En traitement), `available` (Disponible) et `failed` (En erreur). Une réservation compte pour un essai, même en cas d’arrêt brutal. Le verrou PostgreSQL protège les lectures longues. Une réservation sans verrou est récupérable cinq secondes après son début. Après trois essais infructueux, seule la relance manuelle remet le compteur à zéro. Un nouvel envoi du même identifiant reste sans effet.
+
+## Vérifier P01 et P02
 
 ```bash
 pnpm typecheck
@@ -41,6 +57,8 @@ pnpm test
 ```
 
 Le test utilise un projet Compose aléatoire avec ses propres secrets, un port dynamique et deux volumes neufs. Il écrit un témoin SQL et un fichier privé, recrée les conteneurs, vérifie les données et la lecture du fichier depuis les deux services, puis supprime les volumes de test.
+
+Pour cibler P02, lancer `bash tests/persistence.sh queue`. Le scénario interrompt le worker en pleine lecture, vérifie la reprise, puis provoque trois erreurs sur un autre fichier et vérifie la relance sans doublon.
 
 ## Repères
 

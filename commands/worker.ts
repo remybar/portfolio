@@ -17,18 +17,34 @@ export default class Worker extends BaseCommand {
       await writeFile('/tmp/ready', '')
     }
 
-    await heartbeat()
-    this.logger.info('Worker prêt')
+    const { default: env } = await import('#start/env')
+    const { runNextFile } = await import('#services/file_queue')
+    const concurrency = env.get('WORKER_CONCURRENCY')
+    if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) {
+      throw new Error('WORKER_CONCURRENCY doit être un entier de 1 à 8')
+    }
+
     const stop = new AbortController()
     this.app.terminating(() => stop.abort())
-    while (!stop.signal.aborted) {
-      try {
-        await setTimeout(5000, undefined, { signal: stop.signal })
-      } catch (error) {
-        if (stop.signal.aborted) return
-        throw error
+
+    async function loop(task: () => Promise<boolean | void>, delay: number) {
+      while (!stop.signal.aborted) {
+        if (await task()) continue
+        try {
+          await setTimeout(delay, undefined, { signal: stop.signal })
+        } catch (error) {
+          if (!stop.signal.aborted) throw error
+        }
       }
-      await heartbeat()
+    }
+
+    try {
+      await Promise.all([
+        loop(heartbeat, 5000),
+        ...Array.from({ length: concurrency }, () => loop(runNextFile, 500)),
+      ])
+    } finally {
+      stop.abort()
     }
   }
 }

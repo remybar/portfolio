@@ -4,6 +4,7 @@ set -euo pipefail
 export APP_KEY=$(openssl rand -hex 32)
 export DB_PASSWORD=$(openssl rand -hex 24)
 export WEB_BIND_PORT=0
+export WORKER_CONCURRENCY=2
 project="portfolio-test-$(openssl rand -hex 6)"
 compose() { docker compose --env-file .env.example -p "$project" "$@"; }
 cleanup() {
@@ -22,6 +23,7 @@ sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 
 compose build web
 start
+if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
 sql "CREATE TABLE witness (value text); INSERT INTO witness VALUES ('p01')"
 compose exec -T web sh -c 'echo p01 > "$PRIVATE_STORAGE/witness"'
 start
@@ -30,6 +32,7 @@ for service in web worker; do
   test "$(compose exec -T "$service" sh -c 'cat "$PRIVATE_STORAGE/witness"')" = p01
 done
 test "$(curl -s -o /dev/null -w '%{http_code}' "$url/witness")" = 404
+source tests/queue.sh
 compose stop worker
 for attempt in {1..30}; do
   if curl -fsS "$url/ready" | grep -q '"worker":false'; then exit 0; fi
