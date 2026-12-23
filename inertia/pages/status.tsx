@@ -1,0 +1,33 @@
+import { MoonStar, Server, Cpu, RefreshCw } from 'lucide-react'
+import { Card } from '~/components/ui/card'
+
+export default function Status({ web, worker }: { web: boolean; worker: boolean }) {
+  return (
+    <main className="mx-auto max-w-xl px-5 py-12 sm:py-24">
+      <header className="flex items-center gap-3 text-xl font-bold">
+        <MoonStar className="text-primary" /> portfolio
+      </header>
+      <h1 className="mb-6 mt-12 text-3xl font-semibold">État des services</h1>
+      <Card className="gap-0 divide-y divide-border border-border px-5 py-1" aria-live="polite">
+        {[
+          { label: 'Serveur web', icon: Server, ready: web },
+          { label: 'Worker', icon: Cpu, ready: worker },
+        ].map(({ label, icon: Icon, ready }) => (
+          <div key={label} className="flex items-center gap-3 py-5">
+            <Icon className="text-primary" />
+            <span className="font-medium">{label}</span>
+            <span className={ready ? 'ml-auto text-emerald-300' : 'ml-auto text-amber-300'}>
+              {ready ? 'Prêt' : 'Indisponible'}
+            </span>
+          </div>
+        ))}
+      </Card>
+      <a
+        href="/"
+        className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-background"
+      >
+        <RefreshCw size={18} /> Actualiser
+      </a>
+    </main>
+  )
+}

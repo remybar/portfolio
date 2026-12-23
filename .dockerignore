@@ -1,0 +1,15 @@
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!ace.js
+!*.ts
+!tsconfig*.json
+!app
+!bin
+!commands
+!config
+!database
+!inertia
+!resources
+!start

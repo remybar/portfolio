@@ -1,0 +1,14 @@
+@import 'tailwindcss' source('./');
+
+@theme {
+  --color-background: #10121c;
+  --color-card: #191c2b;
+  --color-card-foreground: #f5f4fc;
+  --color-border: #303348;
+  --color-primary: #bfb0ff;
+}
+
+body {
+  @apply bg-background text-card-foreground antialiased;
+  color-scheme: dark;
+}

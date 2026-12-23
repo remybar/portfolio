@@ -1,31 +1,46 @@
 # portfolio
 
-Dossier de départ pour développer la V1 avec Codex. L’application sera initialisée par la tâche P01. Le dossier contient le cadrage, les issues, les instructions et le prompt de départ.
+P01 fournit une page de contrôle locale, un serveur web et un worker. La file durable relève de P02. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
 
 ## Premier lancement sur Mac
 
-Ouvrir un terminal à la racine du dossier extrait. Prévoir Git, Codex CLI, Node.js 24 avec npm 11 ou plus récent, pnpm et Docker avec Compose. Démarrer Docker Desktop si c’est le moteur utilisé. Avec nvm déjà installé, exécuter `nvm install` puis `nvm use` dans ce dossier.
-
-Les commandes ci-dessous sont destinées à un nouveau dossier sans historique Git. Pour un projet déjà suivi, conserver son historique et l’état de travail existant.
+Démarrer Docker Desktop avec Compose v2. À la racine du dépôt, utiliser Node.js 24 et pnpm 11.22.0. Avec nvm et Corepack, exécuter les commandes suivantes.
 
 ```bash
-git init -b main
-git add -- .gitignore .nvmrc AGENTS.md README.md docs
-git commit -m "docs: cadrer la V1 de portfolio"
-git switch -c feat/p01-socle
-codex "$(cat docs/PREMIER-PROMPT.md)"
+nvm install
+nvm use
+corepack enable
+pnpm install --frozen-lockfile
+if [ ! -e .env ]; then
+  (umask 077; sed -e "s/^APP_KEY=$/APP_KEY=$(openssl rand -hex 32)/" \
+    -e "s/^DB_PASSWORD=$/DB_PASSWORD=$(openssl rand -hex 24)/" .env.example > .env)
+fi
+docker compose build web
+docker compose up -d --wait
+docker compose ps
+curl -fsS http://127.0.0.1:3344/ready
 ```
 
-Avec l’interface graphique, ouvrir le dossier contenant AGENTS.md et envoyer le message « Exécute la demande décrite dans docs/PREMIER-PROMPT.md ». Une seconde session CLI est inutile dans ce cas.
+Ouvrir [portfolio](http://127.0.0.1:3344/). Si le port est occupé, adapter `WEB_PORT` dans `.env`. Conserver les deux secrets lors des lancements suivants. PostgreSQL initialise son mot de passe à la création du volume.
+
+Compose fournit les autres variables validées dans `start/env.ts`. Seul le web est publié sur la boucle locale. PostgreSQL utilise le volume `postgres`. Le service ponctuel `migrate` exécute `node ace migration:run --force` avant le démarrage des deux processus issus de la même image.
+
+- Le web (`node bin/server.js`) vérifie le stockage et la table de suivi. `GET /ready` renvoie 200 si le web est prêt, 503 sinon.
+- Le worker (`node ace worker`) vérifie le répertoire partagé et signale sa présence dans PostgreSQL toutes les cinq secondes. Après quinze secondes sans signal, actualiser la page pour voir son indisponibilité. Docker vérifie aussi le signal local du conteneur.
+- Les deux processus montent le volume `private` dans `/data/private`, hors de `public`. Ne jamais placer d’original dans les ressources statiques.
+
+Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. Pour arrêter les services en conservant les volumes, utiliser `docker compose down`. Après modification du code, reconstruire avec `docker compose build web`, puis relancer avec `docker compose up -d --wait`.
 
 ## Vérifier P01
 
-- Le service web et le worker démarrent séparément avec la même image.
-- La base et le fichier de test survivent à la recréation des conteneurs.
-- Les commandes de lancement et de test ont été ajoutées ici.
-- Vérifier les modifications et les résultats des tests avant de valider le travail. P01 ne livre pas encore une galerie fonctionnelle.
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm test
+```
 
-Une fois la branche P01 validée et intégrée, démarrer P02 puis P03. Le premier parcours complet d’import privé se termine avec P06.
+Le test utilise un projet Compose aléatoire avec ses propres secrets, un port dynamique et deux volumes neufs. Il écrit un témoin SQL et un fichier privé, recrée les conteneurs, vérifie les données et la lecture du fichier depuis les deux services, puis supprime les volumes de test.
 
 ## Repères
 

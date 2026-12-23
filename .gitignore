@@ -14,3 +14,6 @@ __pycache__/
 /storage/private/
 /storage/uploads/
 /data/postgres/
+
+/tmp/
+/public/assets/
