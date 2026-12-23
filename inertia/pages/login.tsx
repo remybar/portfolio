@@ -14,7 +14,10 @@ export default function Login({ csrfToken, error }: { csrfToken: string; error?:
           <label className="grid gap-2 font-medium">
             Adresse e-mail
             <input
-              type="email"
+              type="text"
+              inputMode="email"
+              autoCapitalize="none"
+              spellCheck={false}
               name="email"
               autoComplete="username"
               required

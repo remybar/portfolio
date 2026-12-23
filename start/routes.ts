@@ -13,16 +13,25 @@ router.get('/ready', async ({ response }) => {
 router
   .group(() => {
     router.get('/', async ({ inertia }) => inertia.render('status', await readiness()))
-    router.get('/login', [SessionsController, 'create'])
-    router.post('/login', [SessionsController, 'store'])
 
     router
       .group(() => {
-        router.get('/gestion', async ({ inertia, request }) =>
-          inertia.render('status', { ...(await readiness()), logoutToken: request.csrfToken })
+        router.get('/login', [SessionsController, 'create'])
+        router.post('/login', [SessionsController, 'store'])
+      })
+      .use(middleware.access('guest'))
+
+    router
+      .group(() => {
+        router.get('/gestion', async ({ inertia, request, session }) =>
+          inertia.render('status', {
+            ...(await readiness()),
+            logoutToken: request.csrfToken,
+            logoutExpired: session.flashMessages.get('expiredForm') === '/logout',
+          })
         )
         router.post('/logout', [SessionsController, 'destroy'])
       })
-      .use(middleware.owner())
+      .use(middleware.access('owner'))
   })
   .use([middleware.session(), middleware.shield(), middleware.auth()])

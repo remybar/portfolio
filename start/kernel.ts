@@ -11,6 +11,8 @@
 import router from '@adonisjs/core/services/router'
 import server from '@adonisjs/core/services/server'
 
+server.errorHandler(() => import('#exceptions/handler'))
+
 /**
  * The server middleware stack runs middleware on all the HTTP
  * requests, even if there is no route registered for
@@ -34,5 +36,5 @@ export const middleware = router.named({
   session: () => import('@adonisjs/session/session_middleware'),
   shield: () => import('@adonisjs/shield/shield_middleware'),
   auth: () => import('@adonisjs/auth/initialize_auth_middleware'),
-  owner: () => import('#middleware/owner_middleware'),
+  access: () => import('#middleware/session_access_middleware'),
 })

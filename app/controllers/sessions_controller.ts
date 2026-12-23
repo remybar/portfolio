@@ -2,28 +2,21 @@ import { errors } from '@adonisjs/auth'
 import type { HttpContext } from '@adonisjs/core/http'
 import { errors as limiterErrors } from '@adonisjs/limiter'
 import limiter from '@adonisjs/limiter/services/main'
-import vine from '@vinejs/vine'
+import { login } from '#validators/owner'
 import Owner from '#models/owner'
 
 const attempts = limiter.use({ requests: 5, duration: '1 minute' })
 
-const login = vine.create({
-  email: vine.string().trim().toLowerCase().email().maxLength(254),
-  password: vine.string().maxLength(256),
-  remember: vine.boolean().optional(),
-})
-
 export default class SessionsController {
-  async create({ auth, request, response, inertia }: HttpContext) {
-    response.header('Cache-Control', 'no-store')
-    if (await auth.check()) return response.redirect().withQs(false).toPath('/gestion')
-    return inertia.render('login', { csrfToken: request.csrfToken })
+  async create({ session, request, inertia }: HttpContext) {
+    const expired = session.flashMessages.get('expiredForm') === '/login'
+    return inertia.render('login', {
+      csrfToken: request.csrfToken,
+      error: expired ? 'Le formulaire a expiré. Veuillez vous reconnecter.' : undefined,
+    })
   }
 
   async store({ auth, request, response, inertia }: HttpContext) {
-    response.header('Cache-Control', 'no-store')
-    if (await auth.check()) return response.redirect().withQs(false).toPath('/gestion')
-
     const key = `login:${request.ip()}`
     try {
       await attempts.consume(key)

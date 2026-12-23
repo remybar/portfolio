@@ -5,11 +5,17 @@ export default function Status({
   web,
   worker,
   logoutToken,
+  logoutExpired,
 }: {
   web: boolean
   worker: boolean
   logoutToken?: string
+  logoutExpired?: boolean
 }) {
+  const page = logoutToken
+    ? { title: 'Gestion', href: '/gestion' }
+    : { title: 'État des services', href: '/' }
+
   return (
     <main className="mx-auto max-w-xl px-5 py-12 sm:py-24">
       <header className="flex items-center gap-3 text-xl font-bold">
@@ -34,9 +40,13 @@ export default function Status({
           </a>
         )}
       </header>
-      <h1 className="mb-6 mt-12 text-3xl font-semibold">
-        {logoutToken ? 'Gestion' : 'État des services'}
-      </h1>
+      <h1 className="mb-6 mt-12 text-3xl font-semibold">{page.title}</h1>
+      {logoutExpired && (
+        <p role="alert" className="mb-5 text-amber-300">
+          Vous êtes toujours connecté. Pour confirmer la déconnexion, appuyez à nouveau sur « Se
+          déconnecter ».
+        </p>
+      )}
       <Card className="gap-0 divide-y divide-border border-border px-5 py-1" aria-live="polite">
         {[
           { label: 'Serveur web', icon: Server, ready: web },
@@ -52,7 +62,7 @@ export default function Status({
         ))}
       </Card>
       <a
-        href={logoutToken ? '/gestion' : '/'}
+        href={page.href}
         className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 font-semibold text-background"
       >
         <RefreshCw size={18} /> Actualiser

@@ -25,11 +25,14 @@ compose build web
 start
 if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
 check_auth() {
-  OWNER_EMAIL=owner@example.test OWNER_PASSWORD='test initial 123456' \
+  local email='rémy@example.test' password='test initial 123456'
+  local other_email='other@example.test' other_password='test modifié 654321'
+  OWNER_EMAIL="$email" OWNER_PASSWORD="$password" \
     compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
-  OWNER_EMAIL=other@example.test OWNER_PASSWORD='test modifié 654321' \
+  OWNER_EMAIL="$other_email" OWNER_PASSWORD="$other_password" \
     compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
-  node tests/auth.mjs "$url"
+  OWNER_EMAIL="$email" OWNER_PASSWORD="$password" \
+    OTHER_EMAIL="$other_email" OTHER_PASSWORD="$other_password" node tests/auth.mjs "$url"
 }
 if [ "${1:-}" = auth ]; then check_auth; exit 0; fi
 sql "CREATE TABLE witness (value text); INSERT INTO witness VALUES ('p01')"

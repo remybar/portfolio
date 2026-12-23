@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 
 const url = process.argv[2]
-const credentials = { email: 'owner@example.test', password: 'test initial 123456' }
+const credentials = { email: process.env.OWNER_EMAIL, password: process.env.OWNER_PASSWORD }
+const other = { email: process.env.OTHER_EMAIL, password: process.env.OTHER_PASSWORD }
 
 // Inertia indique la version des ressources à envoyer pour recevoir les pages JSON.
 const initial = await fetch(url, { headers: { 'x-inertia': 'true' } })
@@ -47,7 +48,8 @@ const loginPage = await (await guest.visit('/login')).json()
 assert.equal(loginPage.component, 'login')
 assert.ok(loginPage.props.csrfToken)
 redirects(await guest.visit('/logout', {}), '/login')
-await guest.visit('/login', credentials, false)
+redirects(await guest.visit('/login', credentials, false), '/login')
+assert.ok((await (await guest.visit('/login')).json()).props.error)
 redirects(await guest.visit('/gestion'), '/login')
 assert.equal((await guest.visit('/register')).status, 404)
 
@@ -55,11 +57,7 @@ const owner = browser()
 const { props } = await (await owner.visit('/login')).json()
 const guestId = owner.cookies.get('adonis-session')
 assert.ok(guestId)
-assert.equal(
-  (await owner.visit('/login', { email: 'other@example.test', password: 'test modifié 654321' }))
-    .status,
-  422
-)
+assert.equal((await owner.visit('/login', other)).status, 422)
 assert.equal((await owner.visit('/login', { ...credentials, password: 'incorrect' })).status, 422)
 redirects(await owner.visit('/gestion'), '/login')
 const login = await owner.visit('/login', { ...credentials, _csrf: props.csrfToken })
@@ -71,6 +69,7 @@ assert.match(session, /SameSite=Lax/i)
 assert.match(session, /Secure/i)
 assert.doesNotMatch(session, /Max-Age|Expires/i)
 assert.ok(!owner.cookies.has('remember_web'))
+redirects(await owner.visit('/login'), '/gestion')
 const management = await owner.visit('/gestion')
 assert.equal(management.status, 200)
 assert.match(management.headers.get('cache-control'), /no-store/)
@@ -93,11 +92,15 @@ assert.match(token, /Max-Age=2592000/i)
 assert.match(token, /HttpOnly/i)
 assert.match(token, /Secure/i)
 
-// Après fermeture du navigateur, seul le cookie de mémorisation permet le retour.
+// Une page restée ouverte envoie encore le jeton CSRF de la session perdue.
+const oldPage = await (await remembered.visit('/gestion')).json()
 const reopened = browser(new Map([['remember_web', remembered.cookies.get('remember_web')]]))
-assert.equal((await reopened.visit('/gestion')).status, 200)
+redirects(await reopened.visit('/logout', { _csrf: oldPage.props.logoutToken }), '/gestion')
+const refreshed = await (await reopened.visit('/gestion')).json()
+assert.equal(refreshed.props.logoutExpired, true)
+assert.notEqual(refreshed.props.logoutToken, oldPage.props.logoutToken)
 const beforeLogout = browser(new Map(reopened.cookies))
-redirects(await reopened.visit('/logout', {}), '/')
+redirects(await reopened.visit('/logout', { _csrf: refreshed.props.logoutToken }), '/')
 redirects(await beforeLogout.visit('/gestion'), '/login')
 
 for (let index = 0; index < 5; index++) {

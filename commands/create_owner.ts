@@ -1,5 +1,5 @@
 import { BaseCommand } from '@adonisjs/core/ace'
-import vine from '@vinejs/vine'
+import { installation } from '#validators/owner'
 
 export default class CreateOwner extends BaseCommand {
   static commandName = 'owner:create'
@@ -10,11 +10,7 @@ export default class CreateOwner extends BaseCommand {
     const { default: db } = await import('@adonisjs/lucid/services/db')
     const { default: hash } = await import('@adonisjs/core/services/hash')
 
-    const validator = vine.create({
-      email: vine.string().trim().toLowerCase().email().maxLength(254),
-      password: vine.string().minLength(15).maxLength(256),
-    })
-    const [error, credentials] = await validator.tryValidate({
+    const [error, credentials] = await installation.tryValidate({
       email: process.env.OWNER_EMAIL,
       password: process.env.OWNER_PASSWORD,
     })
