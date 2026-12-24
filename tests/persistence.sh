@@ -4,6 +4,7 @@ set -euo pipefail
 export APP_KEY=$(openssl rand -hex 32)
 export DB_PASSWORD=$(openssl rand -hex 24)
 export WEB_BIND_PORT=0
+export UPLOAD_MAX_BYTES=${UPLOAD_MAX_BYTES:-1000000}
 export WORKER_CONCURRENCY=2
 project="portfolio-test-$(openssl rand -hex 6)"
 compose() { docker compose --env-file .env.example -p "$project" "$@"; }
@@ -24,6 +25,36 @@ sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 compose build web
 start
 if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
+check_upload() {
+  export OWNER_EMAIL='rémy@example.test' OWNER_PASSWORD='test initial 123456'
+  compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+  node tests/upload.mjs "$url"
+  test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = 7
+  test "$(compose exec -T web ls /data/private/incoming)" = ""
+  test "$(sql "SELECT medium, is_public, favorite, drawn_on = CURRENT_DATE, title IS NULL, description IS NULL, created_at = updated_at FROM drawings JOIN file_jobs ON file_id = id WHERE id = 1")" = 'digital|f|f|t|t|t|t'
+  test "$(compose exec -T web sha256sum /data/private/originals/1 | cut -d' ' -f1)" = "$(sql 'SELECT sha256 FROM drawings WHERE id = 1')"
+  compose exec -T web sh -ec '
+    cd "$PRIVATE_STORAGE"
+    test "$(ls originals | wc -l)" = 7
+    chmod 500 originals'
+  node tests/upload.mjs "$url" failure
+  test "$(sql 'SELECT count(*) FROM drawings')" = 7
+  test "$(sql 'SELECT count(*) FROM file_jobs')" = 7
+  compose exec -T web sh -ec '
+    cd "$PRIVATE_STORAGE"
+    chmod 700 originals
+    echo incomplete > incoming/800
+    ln incoming/800 originals/800
+    ln originals/1 incoming/1
+    touch -d "2 hours ago" incoming/800 incoming/1'
+  compose restart worker
+  for attempt in {1..30}; do
+    if [ -z "$(compose exec -T web ls /data/private/incoming)" ]; then break; fi
+    sleep 0.5
+  done
+  compose exec -T web sh -ec 'cd "$PRIVATE_STORAGE"; test -z "$(ls incoming)" && test ! -e originals/800 && test -s originals/1'
+}
+if [ "${1:-}" = upload ]; then check_upload; exit 0; fi
 check_auth() {
   local email='rémy@example.test' password='test initial 123456'
   local other_email='other@example.test' other_password='test modifié 654321'
@@ -43,8 +74,12 @@ for service in web worker; do
   test "$(compose exec -T "$service" sh -c 'cat "$PRIVATE_STORAGE/witness"')" = p01
 done
 test "$(curl -s -o /dev/null -w '%{http_code}' "$url/witness")" = 404
-check_auth
 source tests/queue.sh
+# P02 crée trois travaux factices sans fiche, avec les mêmes identifiants.
+sql 'DELETE FROM file_jobs WHERE file_id IN (1, 2, 3)'
+compose exec -T web sh -ec 'cd "$PRIVATE_STORAGE"; mv originals queue-fixtures'
+check_upload
+check_auth
 compose stop worker
 for attempt in {1..30}; do
   if curl -fsS "$url/ready" | grep -q '"worker":false'; then exit 0; fi

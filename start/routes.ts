@@ -2,6 +2,7 @@ import router from '@adonisjs/core/services/router'
 import { readiness } from '#services/readiness'
 import { middleware } from '#start/kernel'
 
+const DrawingsController = () => import('#controllers/drawings_controller')
 const SessionsController = () => import('#controllers/sessions_controller')
 
 // La sonde Docker ne doit pas créer de session à chaque appel.
@@ -30,6 +31,7 @@ router
             logoutExpired: session.flashMessages.get('expiredForm') === '/logout',
           })
         )
+        router.post('/gestion/dessins', [DrawingsController, 'store'])
         router.post('/logout', [SessionsController, 'destroy'])
       })
       .use(middleware.access('owner'))

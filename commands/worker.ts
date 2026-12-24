@@ -19,6 +19,7 @@ export default class Worker extends BaseCommand {
 
     const { default: env } = await import('#start/env')
     const { runNextFile } = await import('#services/file_queue')
+    const { recoverUploads } = await import('#services/drawing_upload')
     const concurrency = env.get('WORKER_CONCURRENCY')
     if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) {
       throw new Error('WORKER_CONCURRENCY doit être un entier de 1 à 8')
@@ -41,6 +42,13 @@ export default class Worker extends BaseCommand {
     try {
       await Promise.all([
         loop(heartbeat, 5000),
+        loop(async () => {
+          try {
+            await recoverUploads()
+          } catch (error) {
+            this.logger.error(String(error))
+          }
+        }, 60_000),
         ...Array.from({ length: concurrency }, () => loop(runNextFile, 500)),
       ])
     } finally {

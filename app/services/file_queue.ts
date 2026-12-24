@@ -11,9 +11,11 @@ export async function enqueueFile(
   fileId: string,
   client: TransactionClientContract | typeof db = db
 ) {
-  await client.rawQuery('INSERT INTO file_jobs (file_id) VALUES (?) ON CONFLICT DO NOTHING', [
-    fileId,
-  ])
+  const result = await client.rawQuery(
+    'INSERT INTO file_jobs (file_id) VALUES (?) ON CONFLICT DO NOTHING',
+    [fileId]
+  )
+  return result.rowCount === 1
 }
 
 export async function retryFile(fileId: string) {

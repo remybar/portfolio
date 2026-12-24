@@ -69,7 +69,28 @@ La session expire après deux heures d’inactivité. Son cookie est limité à 
 
 Après cinq échecs en une minute depuis la même adresse IP, attendre la fin de la minute avant de réessayer. Une connexion réussie remet le compteur à zéro. L’adresse est celle que voit le serveur web. Derrière un proxy, vérifier cette identification avant le déploiement.
 
-## Vérifier P01 à P03
+## Déposer un dessin privé
+
+Depuis une session propriétaire, envoyer les octets d’un seul fichier à `POST /gestion/dessins` avec `Content-Type: application/octet-stream` et le cookie `XSRF-TOKEN` recopié dans l’en-tête `X-XSRF-TOKEN`. Par exemple, dans la console du navigateur sur `/gestion`, avec un objet `File` nommé `fichier` en mémoire,
+
+```js
+await fetch('/gestion/dessins', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/octet-stream',
+    'X-XSRF-TOKEN': document.cookie.split('; ').find(c => c.startsWith('XSRF-TOKEN=')).slice(11),
+  },
+  body: fichier,
+}).then(response => response.json())
+```
+
+Le serveur renvoie `201` avec `{ "status": "created", "id": "1" }` après confirmation de l’original, de la fiche et du travail. Une empreinte SHA-256 déjà présente donne `200` et `duplicate` avec l’identifiant existant. En cas de coupure ou de réponse `503`, renvoyer le fichier entier. La fiche commence privée, sur support Numérique, à la date du serveur PostgreSQL (UTC dans Compose), sans favori, groupe, titre, description ni tags.
+
+`UPLOAD_MAX_BYTES` fixe le plafond inclusif par fichier à 100 000 000 octets par défaut (413 au-delà). Sharp vérifie les en-têtes et les dimensions à la réception. Le serveur refuse les images illisibles à cette étape, les formats hors JPEG, PNG, WebP, HEIC/HEIF compressé en HEVC et TIFF, les images signalées multipages et celles dépassant 100 millions de pixels (422). La confirmation de réception ne garantit pas le décodage complet des pixels, prévu avec les aperçus en P05.
+
+Sur le même volume privé, `incoming/<id>` et `originals/<id>` utilisent des liens physiques. Le worker vérifie au démarrage puis chaque minute les dépôts sans écriture depuis une heure. Il retire le lien temporaire et ne supprime l’original que si les deux liens désignent le même fichier et qu’aucune fiche ne le référence.
+
+## Vérifier P01 à P04
 
 ```bash
 pnpm typecheck
@@ -83,6 +104,8 @@ Le test utilise un projet Compose aléatoire avec ses propres secrets, un port d
 Pour cibler P02, lancer `bash tests/persistence.sh queue`. Le scénario interrompt le worker en pleine lecture, vérifie la reprise, puis provoque trois erreurs sur un autre fichier et vérifie la relance sans doublon.
 
 Pour cibler P03, lancer `bash tests/persistence.sh auth`. Le test crée deux fois le propriétaire avec des identifiants fictifs différents puis vérifie par HTTP les accès, la protection CSRF, la mémorisation, la déconnexion et la limite des essais.
+
+Pour cibler P04, lancer `bash tests/persistence.sh upload` (plafond de test de 1 Mo) ou `UPLOAD_MAX_BYTES=100000000 bash tests/persistence.sh upload` pour le plafond de production. Le scénario vérifie aussi la concurrence, la panne d’écriture et la récupération après redémarrage. Le petit fichier HEIC de test est un carré bleu synthétique généré avec `magick -size 12x12 xc:blue tests/sample.heic`.
 
 ## Repères
 
