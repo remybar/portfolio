@@ -28,29 +28,29 @@ if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
 check_upload() {
   export OWNER_EMAIL='rémy@example.test' OWNER_PASSWORD='test initial 123456'
   compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
-  local sent id digest
+  local sent id digest expected=8
   sent=$(node tests/upload.mjs "$url")
   read -r id digest <<< "$sent"
   test "$(compose exec -T web sha256sum "/data/private/originals/$id" | cut -d' ' -f1)" = "$digest"
-  test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = 8
+  test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = "$expected"
   for attempt in {1..40}; do
-    if [ "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = 8 ]; then break; fi
+    if [ "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = "$expected" ]; then break; fi
     sleep 0.5
   done
-  test "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = 8
+  test "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = "$expected"
   local versions
   versions=$(sql "SELECT json_object_agg(file_id, json_build_array(preview_key, sha256)) FROM file_jobs JOIN drawings ON file_id = id")
   compose exec -T -e VERSIONS="$versions" worker node --input-type=module < tests/previews.mjs
   test "$(compose exec -T web ls /data/private/incoming)" = ""
   test "$(sql "SELECT medium, is_public, favorite, drawn_on = CURRENT_DATE, title IS NULL, description IS NULL, created_at = updated_at FROM drawings JOIN file_jobs ON file_id = id WHERE id = 1")" = 'digital|f|f|t|t|t|t'
   test "$(compose exec -T web sha256sum /data/private/originals/1 | cut -d' ' -f1)" = "$(sql 'SELECT sha256 FROM drawings WHERE id = 1')"
-  compose exec -T web sh -ec '
+  compose exec -T -e EXPECTED="$expected" web sh -ec '
     cd "$PRIVATE_STORAGE"
-    test "$(ls originals | wc -l)" = 8
+    test "$(ls originals | wc -l)" = "$EXPECTED"
     chmod 500 originals'
   node tests/upload.mjs "$url" failure
-  test "$(sql 'SELECT count(*) FROM drawings')" = 8
-  test "$(sql 'SELECT count(*) FROM file_jobs')" = 8
+  test "$(sql 'SELECT count(*) FROM drawings')" = "$expected"
+  test "$(sql 'SELECT count(*) FROM file_jobs')" = "$expected"
   compose exec -T web sh -ec '
     cd "$PRIVATE_STORAGE"
     chmod 700 originals

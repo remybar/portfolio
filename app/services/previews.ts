@@ -11,15 +11,17 @@ const options = { limitInputPixels: 100_000_000 }
 
 export async function listPreviewDirectories(fileId: string) {
   const root = join(storage, 'previews', fileId)
-  await mkdir(root, { recursive: true })
-  const entries = await readdir(root)
+  const entries = await readdir(root).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') return []
+    throw error
+  })
   return entries.map((entry) => join(root, entry))
 }
 
 export async function generatePreviews(fileId: string) {
   const key = randomUUID()
   const directory = join(storage, 'previews', fileId, key)
-  await mkdir(directory)
+  await mkdir(directory, { recursive: true })
   try {
     const path = join(storage, 'originals', fileId)
     const original = await readFile(path)

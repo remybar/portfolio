@@ -111,9 +111,9 @@ Pour cibler P02, lancer `bash tests/persistence.sh queue`. Le scénario interrom
 
 Pour cibler P03, lancer `bash tests/persistence.sh auth`. Le test crée deux fois le propriétaire avec des identifiants fictifs différents puis vérifie par HTTP les accès, la protection CSRF, la mémorisation, la déconnexion et la limite des essais.
 
-Pour cibler P04, lancer `bash tests/persistence.sh upload` (plafond de test de 1 Mo) ou `UPLOAD_MAX_BYTES=100000000 bash tests/persistence.sh upload` pour le plafond de production. Le scénario vérifie aussi la concurrence, la panne d’écriture et la récupération après redémarrage. Le petit fichier HEIC de test est un carré bleu synthétique généré avec `magick -size 12x12 xc:blue tests/sample.heic`.
+Pour cibler P04, lancer `bash tests/persistence.sh upload` (plafond de test de 1 Mo) ou `UPLOAD_MAX_BYTES=100000000 bash tests/persistence.sh upload` pour le plafond de production. Le scénario vérifie aussi la concurrence, la panne d’écriture et la récupération après redémarrage. Le fichier `tests/oriented.heif` contient deux bandes rouge et bleue de 40 × 40 px encodées avec `heif-enc` depuis un JPEG, avec la marque principale `mif1` et une orientation EXIF 6 sans rotation du conteneur. Le petit fichier HEIC de test est un carré bleu synthétique généré avec `magick -size 12x12 xc:blue tests/sample.heic`.
 
-Pour P05, `bash tests/persistence.sh upload` vérifie dans l’image finale le décodage JPEG, PNG, WebP, TIFF, HEIC et HEIF (même flux HEVC avec la marque compatible `mif1`), le refus du TIFF multipage, les dimensions, l’orientation, la transparence, l’absence d’EXIF et les empreintes des originaux. `bash tests/persistence.sh queue` couvre aussi un fichier tronqué et le nettoyage après interruption.
+Pour P05, `bash tests/persistence.sh upload` vérifie dans l’image finale le décodage JPEG, PNG, WebP, TIFF, HEIC et HEIF (deux flux HEVC), le refus du TIFF multipage, les dimensions, l’orientation, la transparence, l’absence d’EXIF et les empreintes des originaux. `bash tests/persistence.sh queue` couvre aussi un fichier tronqué et le nettoyage après interruption.
 
 ## Repères
 

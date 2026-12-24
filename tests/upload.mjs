@@ -87,12 +87,9 @@ for (const format of ['webp', 'tiff']) {
   const image = await sharp(png).toFormat(format).toBuffer()
   assert.equal((await request(endpoint, image)).status, 201)
 }
-const heic = await readFile('tests/sample.heic')
-assert.equal((await request(endpoint, heic)).status, 201)
-// Même flux HEVC, marque principale HEIF générique déjà déclarée compatible.
-assert.equal(heic.toString('ascii', 16, 20), 'mif1')
-heic.write('mif1', 8)
-assert.equal((await request(endpoint, heic)).status, 201)
+for (const file of ['tests/sample.heic', 'tests/oriented.heif']) {
+  assert.equal((await request(endpoint, await readFile(file))).status, 201)
+}
 for (const format of ['gif', 'avif']) {
   const image = await sharp(png).toFormat(format).toBuffer()
   assert.equal((await request(endpoint, image)).status, 422)
