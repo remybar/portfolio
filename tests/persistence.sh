@@ -32,17 +32,25 @@ check_upload() {
   sent=$(node tests/upload.mjs "$url")
   read -r id digest <<< "$sent"
   test "$(compose exec -T web sha256sum "/data/private/originals/$id" | cut -d' ' -f1)" = "$digest"
-  test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = 7
+  test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = 8
+  for attempt in {1..40}; do
+    if [ "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = 8 ]; then break; fi
+    sleep 0.5
+  done
+  test "$(sql "SELECT count(*) FROM file_jobs WHERE state = 'available'")" = 8
+  local versions
+  versions=$(sql "SELECT json_object_agg(file_id, json_build_array(preview_key, sha256)) FROM file_jobs JOIN drawings ON file_id = id")
+  compose exec -T -e VERSIONS="$versions" worker node --input-type=module < tests/previews.mjs
   test "$(compose exec -T web ls /data/private/incoming)" = ""
   test "$(sql "SELECT medium, is_public, favorite, drawn_on = CURRENT_DATE, title IS NULL, description IS NULL, created_at = updated_at FROM drawings JOIN file_jobs ON file_id = id WHERE id = 1")" = 'digital|f|f|t|t|t|t'
   test "$(compose exec -T web sha256sum /data/private/originals/1 | cut -d' ' -f1)" = "$(sql 'SELECT sha256 FROM drawings WHERE id = 1')"
   compose exec -T web sh -ec '
     cd "$PRIVATE_STORAGE"
-    test "$(ls originals | wc -l)" = 7
+    test "$(ls originals | wc -l)" = 8
     chmod 500 originals'
   node tests/upload.mjs "$url" failure
-  test "$(sql 'SELECT count(*) FROM drawings')" = 7
-  test "$(sql 'SELECT count(*) FROM file_jobs')" = 7
+  test "$(sql 'SELECT count(*) FROM drawings')" = 8
+  test "$(sql 'SELECT count(*) FROM file_jobs')" = 8
   compose exec -T web sh -ec '
     cd "$PRIVATE_STORAGE"
     chmod 700 originals
@@ -78,9 +86,9 @@ for service in web worker; do
 done
 test "$(curl -s -o /dev/null -w '%{http_code}' "$url/witness")" = 404
 source tests/queue.sh
-# P02 crée trois travaux factices sans fiche, avec les mêmes identifiants.
-sql 'DELETE FROM file_jobs WHERE file_id IN (1, 2, 3)'
-compose exec -T web sh -ec 'cd "$PRIVATE_STORAGE"; mv originals queue-fixtures'
+# P02 crée des travaux factices sans fiche, avec les mêmes identifiants.
+sql 'DELETE FROM file_jobs WHERE file_id IN (1, 2, 3, 4)'
+compose exec -T web sh -ec 'cd "$PRIVATE_STORAGE"; mv originals queue-fixtures; mv previews queue-previews'
 check_upload
 check_auth
 compose stop worker

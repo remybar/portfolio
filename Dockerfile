@@ -13,6 +13,8 @@ RUN pnpm prune --prod
 
 FROM node:24.18.0-bookworm-slim
 WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libheif-examples \
+    && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /data/private && chown node:node /data/private
 COPY --from=production /app/node_modules ./node_modules
 COPY --from=build /app/build ./

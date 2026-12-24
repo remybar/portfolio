@@ -1,9 +1,8 @@
-import { createReadStream } from 'node:fs'
-import { join } from 'node:path'
+import { rm } from 'node:fs/promises'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import logger from '@adonisjs/core/services/logger'
-import env from '#start/env'
+import { generatePreviews, listPreviewDirectories } from '#services/previews'
 
 const maxAttempts = 3
 
@@ -26,63 +25,55 @@ export async function retryFile(fileId: string) {
     .update({ state: 'pending', attempts: 0, claimed_at: null })
 }
 
-// P02 vérifie la lecture complète. P05 préparera ici les dérivés privés.
-async function processFile(fileId: string) {
-  const stream = createReadStream(join(env.get('PRIVATE_STORAGE'), 'originals', fileId))
-  let bytes = 0
-  for await (const chunk of stream) bytes += chunk.length
-  if (!bytes) throw new Error('Original vide')
-  return bytes
-}
-
 export async function runNextFile() {
   // La réservation est visible avant le traitement. Après un arrêt brutal,
   // PostgreSQL libère le verrou et la réservation redevient éligible.
   const { rows } = await db.rawQuery(
     `
     WITH candidate AS (
-      SELECT file_id FROM file_jobs
+      SELECT file_id, attempts = ? AS exhausted FROM file_jobs
       WHERE state = 'pending'
          OR (state = 'processing' AND claimed_at < now() - interval '5 seconds')
       ORDER BY file_id LIMIT 1 FOR UPDATE SKIP LOCKED
     )
     UPDATE file_jobs j SET
-      state = CASE WHEN attempts = ? THEN 'failed' ELSE 'processing' END,
+      state = 'processing',
       attempts = least(attempts + 1, ?), claimed_at = now()
     FROM candidate c WHERE j.file_id = c.file_id
-    RETURNING j.file_id, j.claimed_at::text AS token, j.state, j.attempts
+    RETURNING j.file_id, j.claimed_at::text AS token, c.exhausted, j.attempts
   `,
     [maxAttempts, maxAttempts]
   )
   const job = rows[0]
   if (!job) return false
-  if (job.state === 'failed') return true
 
   await db.transaction(async (trx) => {
-    const current = await trx
-      .from('file_jobs')
-      .where('file_id', job.file_id)
-      .where('state', 'processing')
-      .where('claimed_at', job.token)
-      .forUpdate()
-      .first()
-    if (!current) return
-
-    let bytes
-    try {
-      bytes = await processFile(job.file_id)
-    } catch (error) {
-      logger.warn({ err: error, fileId: job.file_id, attempt: job.attempts }, 'Lecture impossible')
-      await trx
+    const reservation = () =>
+      trx
         .from('file_jobs')
         .where('file_id', job.file_id)
-        .update({ state: job.attempts === maxAttempts ? 'failed' : 'pending' })
+        .where('state', 'processing')
+        .where('claimed_at', job.token)
+
+    let previews
+    try {
+      // Ne supprimer que les répertoires vus avant de revérifier la réservation.
+      const abandoned = await listPreviewDirectories(job.file_id)
+      if (!(await reservation().forUpdate().first())) return
+      for (const directory of abandoned) {
+        await rm(directory, { recursive: true, force: true })
+      }
+      if (job.exhausted) throw new Error('Dernière tentative interrompue')
+      previews = await generatePreviews(job.file_id)
+    } catch (error) {
+      logger.warn(
+        { err: error, fileId: job.file_id, attempt: job.attempts },
+        'Génération des aperçus impossible'
+      )
+      await reservation().update({ state: job.attempts === maxAttempts ? 'failed' : 'pending' })
       return
     }
-    await trx
-      .from('file_jobs')
-      .where('file_id', job.file_id)
-      .update({ state: 'available', byte_size: bytes })
+    await reservation().update({ state: 'available', ...previews })
   })
   return true
 }

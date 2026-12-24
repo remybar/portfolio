@@ -46,7 +46,7 @@ const forbidden = await fetch(url + endpoint, {
   body: Buffer.from('csrf'),
 })
 assert.equal(forbidden.status, 302)
-const png = await sharp({ create: { width: 12, height: 12, channels: 3, background: 'blue' } })
+const png = await sharp({ create: { width: 12, height: 12, channels: 4, background: '#0000ff80' } })
   .png()
   .toBuffer()
 if (process.argv[3] === 'failure') {
@@ -65,11 +65,34 @@ const results = await Promise.all([request(endpoint, modified), request(endpoint
 assert.deepEqual(results.map((r) => r.status).sort(), [200, 201])
 assert.equal((await results[0].json()).id, (await results[1].json()).id)
 assert.equal((await request(endpoint, Buffer.from('%PDF-1.4'), 'image/jpeg')).status, 422)
-for (const format of ['jpeg', 'webp', 'tiff']) {
+const rotated = await sharp({
+  create: { width: 4000, height: 2000, channels: 3, background: 'red' },
+})
+  .withMetadata({
+    orientation: 6,
+    exif: { IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '50/1 1/1 1/1' } },
+  })
+  .jpeg()
+  .toBuffer()
+assert.equal((await request(endpoint, rotated)).status, 201)
+const multipage = await sharp(Buffer.alloc(24), {
+  raw: { width: 2, height: 4, channels: 3, pageHeight: 2 },
+})
+  .tiff()
+  .toBuffer()
+const rejected = await request(endpoint, multipage)
+assert.equal(rejected.status, 422)
+assert.match((await rejected.json()).message, /Exportez chaque page séparément/)
+for (const format of ['webp', 'tiff']) {
   const image = await sharp(png).toFormat(format).toBuffer()
   assert.equal((await request(endpoint, image)).status, 201)
 }
-assert.equal((await request(endpoint, await readFile('tests/sample.heic'))).status, 201)
+const heic = await readFile('tests/sample.heic')
+assert.equal((await request(endpoint, heic)).status, 201)
+// Même flux HEVC, marque principale HEIF générique déjà déclarée compatible.
+assert.equal(heic.toString('ascii', 16, 20), 'mif1')
+heic.write('mif1', 8)
+assert.equal((await request(endpoint, heic)).status, 201)
 for (const format of ['gif', 'avif']) {
   const image = await sharp(png).toFormat(format).toBuffer()
   assert.equal((await request(endpoint, image)).status, 422)

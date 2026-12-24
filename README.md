@@ -1,6 +1,6 @@
 # portfolio
 
-P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. P04 ajoute le dépôt privé par HTTP et vérifie les en-têtes des images. Les aperçus et la galerie restent à venir.
+P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. P04 ajoute le dépôt privé par HTTP et vérifie les en-têtes des images. P05 génère les aperçus privés dans le worker.
 
 ## Premier lancement sur Mac
 
@@ -35,7 +35,7 @@ Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. 
 
 Le worker utilise l’adaptateur PostgreSQL de Lucid. Régler `WORKER_CONCURRENCY` dans `.env` entre 1 et 8 (2 par défaut, pour laisser des connexions libres au suivi). Recréer le worker après modification.
 
-Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import appelle `enqueueFile(id, trx)` dans sa transaction. Le worker lit intégralement `$PRIVATE_STORAGE/originals/<id>` et enregistre la taille avec le succès. Ce traitement de P02 ne valide pas les formats et ne produit aucun aperçu. P05 devra terminer tous les dérivés avant de rendre une version publiable.
+Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import appelle `enqueueFile(id, trx)` dans sa transaction. Le worker lit `$PRIVATE_STORAGE/originals/<id>` et enregistre sa taille une fois les quatre aperçus prêts.
 
 Pour un fichier privé déjà présent, par exemple l’identifiant 42, utiliser ces commandes locales.
 
@@ -86,11 +86,17 @@ await fetch('/gestion/dessins', {
 
 Le serveur renvoie `201` avec `{ "status": "created", "id": "1" }` après confirmation de l’original, de la fiche et du travail. Une empreinte SHA-256 déjà présente donne `200` et `duplicate` avec l’identifiant existant. En cas de coupure ou de réponse `503`, renvoyer le fichier entier. La fiche commence privée, sur support Numérique, à la date du serveur PostgreSQL (UTC dans Compose), sans favori, groupe, titre, description ni tags.
 
-`UPLOAD_MAX_BYTES` fixe le plafond inclusif par fichier à 100 000 000 octets par défaut (413 au-delà). Sharp vérifie les en-têtes et les dimensions à la réception. Le serveur refuse les images illisibles à cette étape, les formats hors JPEG, PNG, WebP, HEIC/HEIF compressé en HEVC et TIFF, les images signalées multipages et celles dépassant 100 millions de pixels (422). La confirmation de réception ne garantit pas le décodage complet des pixels, prévu avec les aperçus en P05.
+`UPLOAD_MAX_BYTES` fixe le plafond inclusif par fichier à 100 000 000 octets par défaut (413 au-delà). Sharp vérifie les en-têtes et les dimensions à la réception. Le serveur refuse les images illisibles à cette étape, les formats hors JPEG, PNG, WebP, HEIC/HEIF compressé en HEVC et TIFF, les images signalées multipages et celles dépassant 100 millions de pixels (422). La confirmation de réception précède le décodage complet des pixels. Pour un TIFF multipage, exporter chaque page séparément.
 
 Sur le même volume privé, `incoming/<id>` et `originals/<id>` utilisent des liens physiques. Le worker vérifie au démarrage puis chaque minute les dépôts sans écriture depuis une heure. Il retire le lien temporaire et ne supprime l’original que si les deux liens désignent le même fichier et qu’aucune fiche ne le référence.
 
-## Vérifier P01 à P04
+## Aperçus privés (P05)
+
+La migration remet en attente les travaux autrefois marqués disponibles après simple lecture. Chaque tentative écrit dans un répertoire privé distinct. La transaction PostgreSQL enregistre ensemble l’état `available` et la clé `preview_key` après les quatre conversions. Seul ce couple permet de sélectionner les fichiers `$PRIVATE_STORAGE/previews/<id>/<preview_key>/<taille>.webp`. Le worker efface les fichiers incomplets en cas d’erreur et récupère les répertoires abandonnés à la reprise, y compris après un arrêt au dernier essai.
+
+L’image Docker inclut `heif-convert` (paquet Debian `libheif-examples`) pour décoder le HEVC en PNG temporaire privé. Sharp corrige l’orientation et produit quatre WebP sans EXIF, sans agrandissement, en conservant les proportions et la transparence. Les limites sur le grand côté sont 200, 600, 1 920 et 3 840 px. Le zoom à 3 840 px et l’original restent réservés au propriétaire. Aucune route de diffusion n’est ajoutée à cette étape.
+
+## Vérifier P01 à P05
 
 ```bash
 pnpm typecheck
@@ -106,6 +112,8 @@ Pour cibler P02, lancer `bash tests/persistence.sh queue`. Le scénario interrom
 Pour cibler P03, lancer `bash tests/persistence.sh auth`. Le test crée deux fois le propriétaire avec des identifiants fictifs différents puis vérifie par HTTP les accès, la protection CSRF, la mémorisation, la déconnexion et la limite des essais.
 
 Pour cibler P04, lancer `bash tests/persistence.sh upload` (plafond de test de 1 Mo) ou `UPLOAD_MAX_BYTES=100000000 bash tests/persistence.sh upload` pour le plafond de production. Le scénario vérifie aussi la concurrence, la panne d’écriture et la récupération après redémarrage. Le petit fichier HEIC de test est un carré bleu synthétique généré avec `magick -size 12x12 xc:blue tests/sample.heic`.
+
+Pour P05, `bash tests/persistence.sh upload` vérifie dans l’image finale le décodage JPEG, PNG, WebP, TIFF, HEIC et HEIF (même flux HEVC avec la marque compatible `mif1`), le refus du TIFF multipage, les dimensions, l’orientation, la transparence, l’absence d’EXIF et les empreintes des originaux. `bash tests/persistence.sh queue` couvre aussi un fichier tronqué et le nettoyage après interruption.
 
 ## Repères
 
