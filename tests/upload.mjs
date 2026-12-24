@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto'
+import { updateCookies } from './cookies.mjs'
 import { readFile } from 'node:fs/promises'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
@@ -13,13 +15,11 @@ async function request(path, body, type = 'application/octet-stream') {
   const response = await fetch(url + path, {
     method: body ? 'POST' : 'GET',
     redirect: 'manual',
+    duplex: 'half',
     headers,
     body,
   })
-  for (const cookie of response.headers.getSetCookie()) {
-    const [name, value] = cookie.split(';')[0].split('=')
-    cookies.set(name, value)
-  }
+  updateCookies(cookies, response)
   return response
 }
 
@@ -83,5 +83,16 @@ assert.equal((await request(endpoint, pixels)).status, 422)
 const limit = Number(process.env.UPLOAD_MAX_BYTES)
 const exact = Buffer.alloc(limit)
 png.copy(exact)
-assert.equal((await request(endpoint, exact)).status, 201)
+const accepted = await request(endpoint, exact)
+assert.equal(accepted.status, 201)
+const { id } = await accepted.json()
+assert.match(id, /^[1-9]\d*$/)
+console.log(id, createHash('sha256').update(exact).digest('hex'))
 assert.equal((await request(endpoint, Buffer.alloc(limit + 1))).status, 413)
+
+// Sans Content-Length, le comptage pendant la réception doit aussi refuser le dépassement.
+async function* oversized() {
+  yield exact
+  yield Buffer.from([0])
+}
+assert.equal((await request(endpoint, oversized())).status, 413)

@@ -1,3 +1,4 @@
+import { updateCookies } from './cookies.mjs'
 import assert from 'node:assert/strict'
 
 const url = process.argv[2]
@@ -24,11 +25,7 @@ function browser(cookies = new Map()) {
       headers,
       body: form && new URLSearchParams(form),
     })
-    for (const cookie of response.headers.getSetCookie()) {
-      const [name, value] = cookie.split(';')[0].split('=')
-      if (value) cookies.set(name, value)
-      else cookies.delete(name)
-    }
+    updateCookies(cookies, response)
     if (!response.ok || form) await response.body?.cancel()
     return response
   }

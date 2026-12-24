@@ -28,7 +28,10 @@ if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
 check_upload() {
   export OWNER_EMAIL='rémy@example.test' OWNER_PASSWORD='test initial 123456'
   compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
-  node tests/upload.mjs "$url"
+  local sent id digest
+  sent=$(node tests/upload.mjs "$url")
+  read -r id digest <<< "$sent"
+  test "$(compose exec -T web sha256sum "/data/private/originals/$id" | cut -d' ' -f1)" = "$digest"
   test "$(sql 'SELECT count(*) FROM drawings JOIN file_jobs ON id = file_id')" = 7
   test "$(compose exec -T web ls /data/private/incoming)" = ""
   test "$(sql "SELECT medium, is_public, favorite, drawn_on = CURRENT_DATE, title IS NULL, description IS NULL, created_at = updated_at FROM drawings JOIN file_jobs ON file_id = id WHERE id = 1")" = 'digital|f|f|t|t|t|t'

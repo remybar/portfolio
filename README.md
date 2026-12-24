@@ -1,6 +1,6 @@
 # portfolio
 
-P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. Il n’y a encore ni galerie, ni inscription, ni traitement d’image.
+P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. P04 ajoute le dépôt privé par HTTP et vérifie les en-têtes des images. Les aperçus et la galerie restent à venir.
 
 ## Premier lancement sur Mac
 
@@ -35,7 +35,7 @@ Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. 
 
 Le worker utilise l’adaptateur PostgreSQL de Lucid. Régler `WORKER_CONCURRENCY` dans `.env` entre 1 et 8 (2 par défaut, pour laisser des connexions libres au suivi). Recréer le worker après modification.
 
-Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import pourra appeler `enqueueFile(id, trx)` dans sa transaction. Le worker lit intégralement `$PRIVATE_STORAGE/originals/<id>` et enregistre la taille avec le succès. Ce traitement de P02 ne valide pas les formats et ne produit aucun aperçu. P05 devra terminer tous les dérivés avant de rendre une version publiable.
+Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import appelle `enqueueFile(id, trx)` dans sa transaction. Le worker lit intégralement `$PRIVATE_STORAGE/originals/<id>` et enregistre la taille avec le succès. Ce traitement de P02 ne valide pas les formats et ne produit aucun aperçu. P05 devra terminer tous les dérivés avant de rendre une version publiable.
 
 Pour un fichier privé déjà présent, par exemple l’identifiant 42, utiliser ces commandes locales.
 
@@ -71,7 +71,7 @@ Après cinq échecs en une minute depuis la même adresse IP, attendre la fin de
 
 ## Déposer un dessin privé
 
-Depuis une session propriétaire, envoyer les octets d’un seul fichier à `POST /gestion/dessins` avec `Content-Type: application/octet-stream` et le cookie `XSRF-TOKEN` recopié dans l’en-tête `X-XSRF-TOKEN`. Par exemple, dans la console du navigateur sur `/gestion`, avec un objet `File` nommé `fichier` en mémoire,
+Depuis une session propriétaire, envoyer les octets d’un seul fichier à `POST /gestion/dessins` avec `Content-Type: application/octet-stream` et le cookie `XSRF-TOKEN` recopié dans l’en-tête `X-XSRF-TOKEN`. Avec un objet `File` nommé `fichier` en mémoire, exécuter cet exemple dans la console du navigateur sur `/gestion`.
 
 ```js
 await fetch('/gestion/dessins', {
