@@ -6,6 +6,7 @@ Cette application privée de gestion de dessins comporte aussi une galerie publi
 
 - Déduire le code local P01 à P24 de la demande ou du titre GitHub. Les numéros GitHub sont indépendants de ces codes.
 - Lire la fiche correspondante dans `docs/v1/issues/`, les décisions Q associées dans `docs/v1/Portfolio-V1.md` et les prérequis dans `docs/v1/plan.json`. Le Markdown fait référence pour le périmètre validé. Les hypothèses de mise en œuvre restent des propositions.
+- Pour P06 à P24, appliquer aussi les décisions et règles de `docs/v1/autonomie.md` et le vocabulaire de `CONTEXT.md`. En cas de divergence avec une ancienne issue GitHub, suivre le Markdown local actualisé.
 - Examiner l’état Git et ce qui existe déjà. Préserver les modifications de l’utilisateur, les documents de cadrage et les instructions de dépôt. Pour une tâche ciblée, limiter les changements au périmètre demandé et à ses dépendances techniques nécessaires.
 - Pour toute interface, consulter `docs/v1/Yoru-V1.png`. Respecter le thème sombre Yoru. Galerie publique sans commandes privées. Aucun avatar. La V1 ne comporte pas de fonction de sauvegarde intégrée.
 
