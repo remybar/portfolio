@@ -22,6 +22,9 @@ start_web() {
 }
 
 docker build --target tenkai -t "$TENKAI_IMAGE" .
+docker run --rm --network none -v "$PWD/tests:/app/tests:ro" \
+  -v "$PWD/app/services/resend.ts:/app/app/services/resend.ts:ro" \
+  "$TENKAI_IMAGE" node --test tests/resend.mjs
 for id in one two; do
   stack "$id" up -d --wait postgres
   start_web "$id"

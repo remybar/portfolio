@@ -5,7 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import hash from '@adonisjs/core/services/hash'
 import limiter from '@adonisjs/limiter/services/main'
-import nodemailer from 'nodemailer'
+import { sendWithResend } from '#services/resend'
 import env from '#start/env'
 import { check, clean, root, type Tx } from '#services/gallery'
 import { login } from '#validators/owner'
@@ -29,18 +29,8 @@ async function send(kind: string, email: string) {
     await mkdir(join(root, 'mail'), { recursive: true })
     await writeFile(join(root, 'mail', kind), text, { mode: 0o600 })
   } else {
-    check(process.env.SMTP_HOST && process.env.MAIL_FROM, 'Transport e-mail indisponible.', 503)
-    const port = Number(process.env.SMTP_PORT || 587)
-    const transport = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      requireTLS: true,
-      auth: process.env.SMTP_USER
-        ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD }
-        : undefined,
-    })
-    await transport.sendMail({ from: process.env.MAIL_FROM, to: email, subject, text })
+    const sent = await sendWithResend({ to: email, subject, text })
+    check(sent, 'Envoi du lien impossible. Réessayez plus tard.', 503)
   }
 }
 async function revoke(trx: Tx, password?: string) {

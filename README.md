@@ -2,7 +2,7 @@
 
 La galerie publique est accessible à `/`. Le propriétaire se connecte sur `/login` et retrouve ses dessins sur `/gestion`. Sur tablette, utiliser **Ajouter**, choisir les images et enregistrer. Garder la page ouverte jusqu’à la confirmation des transferts. Le worker continue ensuite la préparation des aperçus.
 
-La [préparation du déploiement](docs/v1/exploitation.md) décrit le stockage, le proxy, le SMTP et la purge. Les [décisions V1](docs/v1/autonomie.md) complètent le cahier des charges. La corbeille conserve les dessins pendant 720 heures. Un groupe supprimé doit être recréé manuellement.
+La [préparation du déploiement](docs/v1/exploitation.md) décrit le stockage, le proxy, Resend et la purge. Les [décisions V1](docs/v1/autonomie.md) complètent le cahier des charges. La corbeille conserve les dessins pendant 720 heures. Un groupe supprimé doit être recréé manuellement.
 
 ## Premier lancement sur Mac
 
@@ -110,7 +110,7 @@ pnpm test
 bash tests/persistence.sh gallery
 ```
 
-La dernière commande utilise Playwright avec Chrome en mode sans interface et un transport local pour les liens du compte. Aucun SMTP réel ni déploiement requis. Consulter le [compte rendu de recette](docs/v1/recette.md).
+La dernière commande utilise Playwright avec Chrome en mode sans interface et un transport local pour les liens du compte. Aucune clé Resend ni mise en production requise. Consulter le [compte rendu de recette](docs/v1/recette.md).
 
 ## Vérifier P01 à P05
 
@@ -171,3 +171,9 @@ Les identifiants P01 à P24 figurent dans les titres. Pour un outil qui prend un
 ## Image Tenkai
 
 Exécuter `bash tests/tenkai.sh` avec Docker Compose pour tester deux installations temporaires. La [procédure Tenkai](docs/v1/exploitation.md#déploiement-tenkai-depuis-github-actions) décrit la CI, les secrets et la création manuelle des propriétaires.
+
+## E-mails de compte
+
+L’application utilise l’API HTTPS de Resend par défaut. Définir `MAIL_FROM` et le secret `RESEND_API_KEY` dans chaque instance. Sans configuration, la galerie et la connexion restent accessibles. Le mode `MAIL_TRANSPORT=test` est réservé aux installations de test isolées.
+
+Exécuter `node --test tests/resend.mjs` pour vérifier les requêtes simulées et `bash tests/persistence.sh gallery` pour les parcours de récupération et de changement d’adresse.
