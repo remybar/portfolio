@@ -1,3 +1,4 @@
+import { finishReplacement } from '#services/lifecycle'
 import { rm } from 'node:fs/promises'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
@@ -31,9 +32,9 @@ export async function runNextFile() {
   const { rows } = await db.rawQuery(
     `
     WITH candidate AS (
-      SELECT file_id, attempts = ? AS exhausted FROM file_jobs
-      WHERE state = 'pending'
-         OR (state = 'processing' AND claimed_at < now() - interval '5 seconds')
+      SELECT file_id, attempts = ? OR (attempts>0 AND exists(select 1 from drawings d where d.source_id=file_id and d.replacement_for is not null)) AS exhausted FROM file_jobs
+      WHERE (state = 'pending' OR (state = 'processing' AND claimed_at < now() - interval '5 seconds'))
+        AND NOT EXISTS (SELECT 1 FROM drawings d WHERE d.source_id=file_id AND d.deleted_at IS NOT NULL)
       ORDER BY file_id LIMIT 1 FOR UPDATE SKIP LOCKED
     )
     UPDATE file_jobs j SET
@@ -71,9 +72,11 @@ export async function runNextFile() {
         'Génération des aperçus impossible'
       )
       await reservation().update({ state: job.attempts === maxAttempts ? 'failed' : 'pending' })
+      await finishReplacement(trx, job.file_id, false)
       return
     }
     await reservation().update({ state: 'available', ...previews })
+    await finishReplacement(trx, job.file_id, true)
   })
   return true
 }

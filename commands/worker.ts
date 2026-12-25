@@ -19,6 +19,7 @@ export default class Worker extends BaseCommand {
 
     const { default: env } = await import('#start/env')
     const { runNextFile } = await import('#services/file_queue')
+    const { maintain, cleanup } = await import('#services/lifecycle')
     const { recoverUploads } = await import('#services/drawing_upload')
     const concurrency = env.get('WORKER_CONCURRENCY')
     if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) {
@@ -45,11 +46,18 @@ export default class Worker extends BaseCommand {
         loop(async () => {
           try {
             await recoverUploads()
+            await maintain()
           } catch (error) {
             this.logger.error(String(error))
           }
         }, 60_000),
-        ...Array.from({ length: concurrency }, () => loop(runNextFile, 500)),
+        ...Array.from({ length: concurrency }, () =>
+          loop(async () => {
+            const worked = await runNextFile()
+            if (worked) await cleanup()
+            return worked
+          }, 500)
+        ),
       ])
     } finally {
       stop.abort()

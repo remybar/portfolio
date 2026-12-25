@@ -12,3 +12,562 @@ body {
   @apply bg-background text-card-foreground antialiased;
   color-scheme: dark;
 }
+.yoru {
+  --ink: #f7f6fc;
+  --soft: #a8adc5;
+  --violet: #bfafff;
+  --line: #313447;
+  color: var(--ink);
+  font-family: Inter, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  & button,
+  & a,
+  & .pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.5rem 0.85rem;
+    border-radius: 0.72rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  & button:hover,
+  & a:hover,
+  & .pick:hover,
+  & .active {
+    background: #28273e;
+    color: var(--violet);
+  }
+  & button:disabled {
+    opacity: 0.52;
+    cursor: default;
+  }
+  & :focus-visible,
+  & .pick:focus-within {
+    outline: 2px solid var(--violet);
+    outline-offset: 2px;
+  }
+  & button.primary {
+    background: var(--violet);
+    color: #17152a;
+  }
+  & button.primary:hover {
+    background: #d7ccff;
+  }
+  & label {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    flex-wrap: wrap;
+    font-weight: 500;
+    min-width: 0;
+  }
+  & input:not([type='checkbox'], [type='file']),
+  & textarea,
+  & select {
+    background: #1b1e2d;
+    border: 1px solid var(--line);
+    border-radius: 0.7rem;
+    min-width: 0;
+    padding: 0.65rem 0.8rem;
+    max-width: 100%;
+    min-height: 44px;
+    flex: auto;
+    color: inherit;
+  }
+  & input[type='checkbox'] {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--violet);
+  }
+  & textarea {
+    width: 100%;
+  }
+  & small {
+    color: var(--soft);
+    display: block;
+    font-size: 0.88rem;
+  }
+  & h1,
+  & h2,
+  & h3 {
+    font-weight: 680;
+    line-height: 1.24;
+    letter-spacing: -0.03em;
+  }
+  & h1 {
+    font-size: clamp(1.5rem, 2.4vw, 2.2rem);
+  }
+  & h2 {
+    font-size: 1.5rem;
+    margin: 0.5rem 2rem 0.8rem 0;
+  }
+  & h3 {
+    font-size: 1.14rem;
+    margin-top: 1rem;
+  }
+  & .row,
+  & .chips,
+  & header {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+  & .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  & .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    background: #302c49;
+    color: #d6cbff;
+    min-height: 34px;
+  }
+  & .stack button:not(.chip),
+  & .pick,
+  & fieldset {
+    border: 1px solid var(--line);
+  }
+  & fieldset {
+    padding: 1rem;
+    border-radius: 14px;
+  }
+  & .strip {
+    display: flex;
+    gap: 0.45rem;
+    overflow: auto;
+    align-items: center;
+  }
+  & .strip img {
+    width: 4rem;
+    height: 4rem;
+    object-fit: cover;
+    border-radius: 0.4rem;
+    flex: none;
+  }
+}
+.shell {
+  --rail: 0px;
+  min-height: 100dvh;
+  padding-left: var(--rail);
+}
+.shell.private {
+  --rail: 208px;
+}
+.shell.private.compact {
+  --rail: 76px;
+}
+.shell aside {
+  position: fixed;
+  inset: 0 auto 0 0;
+  background: #121420;
+  border-right: 1px solid #2c2f40;
+  width: var(--rail);
+  padding: 1rem 0.75rem;
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 0.6rem;
+  z-index: 3;
+  overflow: auto;
+}
+.shell aside :is(a, button) {
+  justify-content: start;
+  color: #abb0c7;
+  min-height: 50px;
+}
+.shell aside button:first-child {
+  color: var(--violet);
+  margin-bottom: 1rem;
+}
+.shell aside form {
+  margin-top: auto;
+}
+.shell.compact aside span,
+.shell aside .mobileMenu {
+  display: none;
+}
+.shell main {
+  max-width: 2000px;
+  margin: auto;
+  padding: 0 clamp(16px, 2.4vw, 44px) 5rem;
+}
+.shell header {
+  padding: 1rem 0;
+  gap: 0.65rem;
+}
+.shell .brand {
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  letter-spacing: -0.05em;
+  font-weight: 720;
+  padding: 0;
+  margin-right: auto;
+}
+.shell .selectAction svg {
+  display: none;
+}
+.shell .selectAction {
+  border: 1px solid var(--line);
+}
+.shell .selectAction[aria-pressed='true'] {
+  background: #302c49;
+  color: var(--violet);
+}
+.shell .search {
+  position: relative;
+  flex: 0 1 27vw;
+  min-width: 130px;
+}
+.shell .search svg {
+  position: absolute;
+  left: 0.85rem;
+  color: var(--soft);
+}
+.shell .search input:not([type='checkbox']) {
+  width: 100%;
+  padding-left: 3rem;
+}
+.shell .heading {
+  margin: 1rem 0 1.4rem;
+}
+.shell .heading select {
+  flex: none;
+  color: var(--soft);
+  border: 0;
+  background: #10121c;
+}
+.shell .layouts {
+  margin-left: auto;
+  gap: 0.25rem;
+}
+.shell .works {
+  --size: 285px;
+  --gap: clamp(14px, 1.8vw, 32px);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--size)), 1fr));
+  gap: var(--gap);
+  margin: 1rem 0;
+}
+.shell .works.small {
+  --size: 180px;
+}
+.shell .works.large {
+  --size: 410px;
+}
+.shell .mosaic {
+  display: block;
+  columns: var(--size);
+  column-gap: var(--gap);
+}
+.shell .tile {
+  position: relative;
+  break-inside: avoid;
+  min-width: 0;
+}
+.shell .mosaic .tile {
+  margin-bottom: var(--gap);
+}
+.shell .work {
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  gap: 0.5rem;
+  font-size: 1.13rem;
+}
+.shell .work:hover {
+  background: none;
+}
+.art {
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: #1a1c2a;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 1rem;
+  color: #c5bcff;
+}
+.art img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+}
+.grid .art img {
+  object-fit: cover;
+}
+.shell .heart,
+.badge {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.93rem;
+  color: #c2b0ff;
+  background: #0e1020eb;
+  padding: 0.55rem;
+  border-radius: 50%;
+  min-height: 38px;
+}
+.badge {
+  left: 0.7rem;
+  right: auto;
+  border-radius: 0.65rem;
+  color: white;
+  padding: 0.35rem 0.7rem;
+}
+.chosen .art {
+  outline: 3px solid #bcaaff;
+}
+.nothing {
+  padding: 15vh 0;
+  text-align: center;
+  color: #aaaec4;
+}
+.selection,
+.progress {
+  position: sticky;
+  top: 0.5rem;
+  background: #222537;
+  z-index: 2;
+  padding: 0.7rem;
+  border-radius: 12px;
+  margin: 0.8rem 0;
+  max-height: 40vh;
+  overflow: auto;
+}
+.progress summary {
+  cursor: pointer;
+}
+.carousel > .row {
+  flex-wrap: nowrap;
+  justify-content: center;
+}
+.carousel .center {
+  width: 62%;
+}
+.carousel .neighbor {
+  width: 14%;
+  opacity: 0.6;
+}
+.carousel .art {
+  height: 60vh;
+}
+dialog.yoru {
+  margin: auto;
+  position: fixed;
+  background: #171927;
+  border: 1px solid var(--line);
+  padding: 1.6rem;
+  border-radius: 1.2rem;
+  width: min(560px, 96vw);
+  max-height: 94dvh;
+  overscroll-behavior: contain;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+dialog.yoru::backdrop {
+  background: #070812cb;
+  backdrop-filter: blur(6px);
+}
+dialog.wide {
+  width: 96vw;
+}
+dialog .cross {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 1;
+}
+.detail {
+  display: grid;
+  grid-template-columns: 7fr 3fr;
+  gap: 1.5rem;
+}
+.detail .picture {
+  min-width: 0;
+  padding: 0;
+  background: #0d0f18;
+}
+.detail .picture img {
+  max-height: 83dvh;
+  object-fit: contain;
+}
+.detail .stack {
+  align-self: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding-top: 1.8rem;
+}
+.viewer,
+.surface {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  background: #070810;
+  overflow: hidden;
+  touch-action: none;
+}
+.surface img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.viewer-tools {
+  position: fixed;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 7;
+  background: #151728dc;
+  border-radius: 18px;
+  transition: opacity 0.25s;
+  width: max-content;
+  max-width: 98vw;
+}
+@media (max-width: 1100px) {
+  .shell header button span {
+    display: none;
+  }
+  .shell .selectAction svg {
+    display: block;
+  }
+  .shell header button,
+  .shell .layouts button {
+    padding: 0.5rem;
+  }
+  .shell .search {
+    flex: 1;
+  }
+  .shell .works {
+    --size: 220px;
+  }
+}
+@media (max-width: 760px) {
+  .shell.private,
+  .shell.private.compact {
+    --rail: 0px;
+  }
+  .shell aside {
+    inset: auto 0 0;
+    flex-direction: row;
+    width: 100%;
+    padding: 0.4rem 0.8rem calc(0.4rem + env(safe-area-inset-bottom));
+    border-top: 1px solid #303348;
+    justify-content: space-around;
+  }
+  .shell aside > *:not(:nth-child(2), :nth-child(3), :nth-child(4), .mobileMenu),
+  .shell aside span {
+    display: none;
+  }
+  .shell aside .mobileMenu {
+    display: flex;
+  }
+  .shell header {
+    display: grid;
+    grid-template-columns: 1fr 44px 44px 44px;
+    gap: 0.45rem;
+    padding: 0.7rem 0;
+  }
+  .shell .brand {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .shell header .search {
+    grid-row: 2;
+    grid-column: 1;
+    min-width: 0;
+  }
+  .shell header .selectAction {
+    grid-row: 1;
+    grid-column: 2;
+  }
+  .shell header .primary {
+    grid-row: 1;
+    grid-column: 3/5;
+    padding-inline: 4px;
+    white-space: nowrap;
+    gap: 0.15rem;
+  }
+  .shell header a {
+    grid-row: 1;
+    grid-column: 4;
+  }
+  .shell header button[title] {
+    grid-row: 2;
+  }
+  .shell .heading {
+    margin: 0.3rem 0 0.65rem;
+  }
+  .shell .heading button {
+    padding: 0.4rem;
+  }
+  .shell .heading select {
+    padding: 0.4rem;
+    max-width: 38vw;
+  }
+  .shell .layouts {
+    gap: 0;
+  }
+  .shell .layouts button {
+    width: 42px;
+  }
+  .shell .heart,
+  .shell .badge {
+    top: 0.4rem;
+    right: 0.4rem;
+  }
+  .shell .badge {
+    left: 0.4rem;
+    right: auto;
+  }
+  .shell .heading {
+    gap: 0.3rem;
+  }
+  .shell .works,
+  .shell .works.small {
+    --size: 40vw;
+  }
+  .shell .work {
+    font-size: 0.96rem;
+  }
+  .detail {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .detail .picture img {
+    max-height: 52dvh;
+  }
+  .detail .stack {
+    width: 100%;
+  }
+  dialog.yoru {
+    padding: 1rem;
+  }
+  .carousel .neighbor {
+    display: none;
+  }
+  .carousel .center {
+    width: 80%;
+  }
+  .shell .viewer-tools {
+    gap: 0;
+  }
+}

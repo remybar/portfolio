@@ -16,7 +16,7 @@ export default class SessionsController {
     })
   }
 
-  async store({ auth, request, response, inertia }: HttpContext) {
+  async store({ auth, session, request, response, inertia }: HttpContext) {
     const key = `login:${request.ip()}`
     try {
       await attempts.consume(key)
@@ -35,6 +35,8 @@ export default class SessionsController {
         const owner = await Owner.verifyCredentials(data.email, data.password)
         await attempts.delete(key)
         await auth.use('web').login(owner, data.remember)
+        session.put('generation', owner.generation)
+        session.put('remembered', !!data.remember)
         return response.redirect().withQs(false).toPath('/gestion')
       } catch (error) {
         if (!(error instanceof errors.E_INVALID_CREDENTIALS)) throw error

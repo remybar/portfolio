@@ -180,6 +180,7 @@
     ],
     "decisions": [
       "Q23",
+      "Q31",
       "Q37"
     ],
     "path": "issues/P12.md"

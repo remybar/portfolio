@@ -7,6 +7,11 @@
       portfolio
     </title>
 
+    @if(seo)
+      <meta name="description" content="{{ seo.description }}">
+      <meta property="og:title" content="{{ seo.title }}">
+      <link rel="canonical" href="{{ seo.url }}">
+    @endif
     @viteReactRefresh()
     @vite(['inertia/app.tsx'])
     @inertiaHead()

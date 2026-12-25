@@ -23,7 +23,7 @@ Les codes P correspondent aux fichiers Markdown des issues. Les codes R correspo
 | Q17 | Quatre tailles de consultation | R05 | [P05](issues/P05.md), [P06](issues/P06.md) |
 | Q18 | Une image de consultation pour les visiteurs | R01 | [P05](issues/P05.md), [P08](issues/P08.md), [P09](issues/P09.md), [P20](issues/P20.md), [P24](issues/P24.md) |
 | Q19 | Corbeille pendant 30 jours | R10 | [P11](issues/P11.md), [P24](issues/P24.md) |
-| Q20 | Un groupe se supprime en entier | R10 | [P11](issues/P11.md), [P24](issues/P24.md) |
+| Q20 | Seuls les dessins vont à la corbeille | R10 | [P11](issues/P11.md), [P24](issues/P24.md) |
 | Q21 | Sélection multiple | R09 | [P17](issues/P17.md) |
 | Q22 | Gestion des tags | R07 | [P15](issues/P15.md) |
 | Q23 | Doublons exacts | R05 | [P04](issues/P04.md), [P12](issues/P12.md), [P14](issues/P14.md) |
@@ -34,7 +34,7 @@ Les codes P correspondent aux fichiers Markdown des issues. Les codes R correspo
 | Q28 | Sauvegardes en V2 | R10 | [P22](issues/P22.md), [P23](issues/P23.md), [P24](issues/P24.md) |
 | Q29 | Une seule application | R06 | [P01](issues/P01.md), [P23](issues/P23.md) |
 | Q30 | Un traitement par fichier | R06 | [P02](issues/P02.md), [P05](issues/P05.md), [P14](issues/P14.md), [P23](issues/P23.md) |
-| Q31 | File PostgreSQL | R06 | [P02](issues/P02.md), [P23](issues/P23.md) |
+| Q31 | File PostgreSQL | R06 | [P02](issues/P02.md), [P12](issues/P12.md), [P23](issues/P23.md) |
 | Q32 | Suivi toutes les trois secondes | R06 | [P06](issues/P06.md), [P14](issues/P14.md), [P24](issues/P24.md) |
 | Q33 | Référencement sur demande | R01 | [P09](issues/P09.md), [P22](issues/P22.md) |
 | Q34 | Adresses stables | R02 | [P09](issues/P09.md) |

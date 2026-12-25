@@ -6,6 +6,7 @@ export DB_PASSWORD=$(openssl rand -hex 24)
 export WEB_BIND_PORT=0
 export UPLOAD_MAX_BYTES=${UPLOAD_MAX_BYTES:-1000000}
 export WORKER_CONCURRENCY=2
+export MAIL_TRANSPORT=test
 project="portfolio-test-$(openssl rand -hex 6)"
 compose() { docker compose --env-file .env.example -p "$project" "$@"; }
 cleanup() {
@@ -17,13 +18,20 @@ trap cleanup EXIT
 start() {
   compose up -d --force-recreate --wait --wait-timeout 90
   url="http://$(compose port web 3333)"
-  curl -fsS "$url/" | grep -q 'status'
+  curl -fsS "$url/" | grep -q 'gallery'
   curl -fsS "$url/ready" | grep -q '"worker":true'
 }
 sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 
 compose build web
 start
+if [ "${1:-}" = gallery ]; then
+  export OWNER_EMAIL='test@example.test' OWNER_PASSWORD='portfolio test 123456'
+  compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+  export COMPOSE_PROJECT_NAME="$project"
+  node tests/gallery.mjs "$url"
+  exit 0
+fi
 if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi
 check_upload() {
   export OWNER_EMAIL='rémy@example.test' OWNER_PASSWORD='test initial 123456'

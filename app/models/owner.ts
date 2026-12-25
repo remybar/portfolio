@@ -9,6 +9,9 @@ export default class Owner extends withAuthFinder(hash)(BaseModel) {
   @column({ isPrimary: true })
   declare id: number
 
+  @column({ serializeAs: null })
+  declare generation: number
+
   @column()
   declare email: string
 

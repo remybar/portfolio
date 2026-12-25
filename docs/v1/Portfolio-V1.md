@@ -22,6 +22,8 @@ Issues associées — P03, P08, P09, P21, P24.
 
 Un dessin est visible si sa version est prête, si le dessin est public et si son groupe éventuel est public. Un élément à la corbeille est exclu. Avant toute recherche, appliquer ces règles aux images, aux titres, aux suggestions, aux compteurs, aux dates et aux couvertures. Un favori ou un élément épinglé reste soumis aux mêmes conditions.
 
+Le visiteur peut consulter le titre, la description, la date de réalisation, le support, les tags propres et hérités et le groupe public. Garder privés les favoris, le nom, le poids et le format du fichier original, les dates d’ajout et de modification et l’état du traitement. L’épinglage influe uniquement sur l’ordre public.
+
 Issues associées — P08, P24.
 
 ### Q18 · Une image de consultation pour les visiteurs
@@ -44,7 +46,9 @@ La galerie occupe le plus d’espace possible. Les commandes de gestion restent 
 
 ### Q25 · Connexion par adresse e-mail et mot de passe
 
-Créer le compte unique à l’installation. Une icône discrète mène à /login. Proposer « Se souvenir de moi » pendant 30 jours et la réinitialisation par lien envoyé par e-mail. Permettre de modifier l’adresse et le mot de passe et de déconnecter toutes les sessions. Aucun formulaire d’inscription, rôle supplémentaire, pseudonyme, avatar ou compte social.
+Créer le compte unique à l’installation. Une icône discrète mène à /login. Proposer « Se souvenir de moi » pendant 30 jours et la réinitialisation par lien envoyé par e-mail. Permettre de modifier l’adresse et le mot de passe et de déconnecter toutes les sessions. Pour changer d’adresse, demander le mot de passe actuel et envoyer un lien de confirmation à la nouvelle adresse. Jusqu’à confirmation, seule l’ancienne adresse sert à la connexion et à la réinitialisation du mot de passe. Aucun formulaire d’inscription, rôle supplémentaire, pseudonyme, avatar ou compte social.
+
+La déconnexion classique termine la session courante. Le changement d’adresse conserve les sessions. Le changement de mot de passe depuis la gestion termine les autres sessions. La réinitialisation par lien et « Déconnecter tous les appareils » terminent toutes les sessions, y compris la session courante. Appliquer les mêmes règles aux connexions mémorisées.
 
 Issues associées — P03, P10, P21.
 
@@ -92,7 +96,7 @@ Issues associées — P07.
 
 ### Q38 · Couverture et compteur
 
-Choisir le premier dessin par défaut. « Définir comme couverture » permet de le remplacer. Si la couverture est supprimée, prendre le premier dessin restant. Si elle est privée, montrer au visiteur le premier dessin public prêt sans changer le choix du propriétaire. Un badge de vues superposées indique le nombre de dessins accessibles. Un groupe vide ou sans dessin public prêt reste visible du seul propriétaire.
+Enregistrer le premier dessin du groupe comme couverture initiale, dès que le groupe contient un dessin. Réorganiser les planches ne change jamais la couverture enregistrée. Tant que ce dessin appartient au groupe, seul le propriétaire peut le remplacer avec « Définir comme couverture ». Si ce dessin est supprimé ou quitte le groupe, enregistrer le premier dessin restant, ou laisser le groupe vide sans couverture. Si elle est privée, montrer au visiteur le premier dessin public prêt sans changer le choix du propriétaire. Un badge de vues superposées indique le nombre de dessins accessibles. Un groupe vide ou sans dessin public prêt reste visible du seul propriétaire.
 
 Issues associées — P07, P08, P11, P18, P24.
 
@@ -110,19 +114,19 @@ Issues associées — P13.
 
 ### Q04 · Un lot, trois destinations
 
-Créer des dessins indépendants, créer un groupe avec son titre ou choisir un groupe existant. Définir en commun date, tags, description, support et visibilité. Toucher une miniature pour faire une exception. Séparer clairement les attributs du groupe et les valeurs appliquées aux dessins. Garder « Enregistrer » accessible.
+Créer des dessins indépendants, créer un groupe avec son titre ou choisir un groupe existant. Définir en commun date, tags, description, support et visibilité. Toucher une miniature pour faire une exception sur un ou plusieurs champs. Une modification commune ne change que les champs sans exception sur chaque dessin. Permettre de rétablir les valeurs communes actuelles du lot pour un dessin. Séparer clairement les attributs du groupe et les valeurs appliquées aux dessins. Garder « Enregistrer » accessible. Dans un groupe, conserver l’ordre affiché dans l’aperçu du lot et placer les nouvelles planches après les planches existantes. La réorganisation se fait uniquement dans la sous-galerie après import.
 
 Issues associées — P04, P13, P15, P24.
 
 ### Q05 · Une fiche légère
 
-Le fichier est obligatoire. Préremplir la date de réalisation avec aujourd’hui, le support avec Papier ou Numérique selon les réglages, et la visibilité avec la préférence correspondante. Titre, description, tags et groupe sont facultatifs. Favori désactivé par défaut. Créer et actualiser les dates d’ajout et de modification automatiquement.
+Le fichier est obligatoire. À la sélection du fichier ou du lot, préremplir la date de réalisation avec le jour local de l’appareil dans son fuseau actif. Cette date modifiable reste identique après minuit, une reprise de transfert ou un changement de fuseau. Préremplir le support avec Papier ou Numérique selon les réglages et la visibilité avec la préférence correspondante. Titre, description, tags et groupe sont facultatifs. Favori désactivé par défaut. Enregistrer automatiquement les instants d’ajout et de modification en UTC et les afficher dans le fuseau actif de l’appareil.
 
 Issues associées — P04, P06, P13, P22.
 
 ### Q24 · Reprendre un transfert interrompu
 
-Afficher la progression du lot, les fichiers en attente et les erreurs. Pouvoir consulter la galerie pendant le transfert. À la reconnexion, reprendre automatiquement les éléments non confirmés tant que l’application reste ouverte. Relancer les échecs individuellement. Distinguer « Transfert terminé » de « Traitement terminé ». Une fois les originaux confirmés par le serveur, on peut fermer l’onglet.
+Après « Enregistrer », revenir immédiatement à la galerie privée. Afficher un aperçu local si possible, sinon un emplacement provisoire. Montrer discrètement la progression du lot, avec le détail des fichiers en attente à la demande et les erreurs visibles. Pouvoir consulter la galerie pendant le transfert. À la reconnexion, reprendre automatiquement les éléments non confirmés tant que l’application reste ouverte. Relancer les échecs individuellement. Distinguer « Transfert terminé » de « Traitement terminé ». Une fois les originaux confirmés par le serveur, on peut fermer l’onglet.
 
 Issues associées — P06, P14, P24.
 
@@ -152,7 +156,7 @@ Issues associées — P05, P06.
 
 ### Q23 · Doublons exacts
 
-Calculer le SHA-256 du fichier reçu. Ignorer un doublon exact, même renommé, dans le lot ou parmi les fichiers déjà importés. Une image modifiée peut être ajoutée. Afficher le nombre de fichiers enregistrés, ignorés et en erreur avec accès au détail. Deux transferts simultanés du même fichier ne doivent créer qu’un dessin.
+Calculer le SHA-256 du fichier reçu. Ignorer un doublon exact, même renommé, dans le lot ou parmi les fichiers déjà importés. Une image modifiée peut être ajoutée. Afficher le nombre de fichiers enregistrés, ignorés et en erreur avec accès au détail. Deux transferts simultanés du même fichier ne doivent créer qu’un dessin. Lors d’un remplacement, refuser tout doublon exact sans modifier le dessin. Signaler si l’image est déjà celle du dessin, sinon proposer un lien vers le dessin existant ou vers la corbeille selon son emplacement.
 
 Issues associées — P04, P12, P14.
 
@@ -170,15 +174,15 @@ Issues associées — P01, P23.
 
 ### Q30 · Un traitement par fichier
 
-Valider le transfert et l’empreinte, inscrire les métadonnées et enregistrer une tâche durable. Le worker prépare les dérivés hors de la requête web. Afficher « En attente », « En traitement », « Disponible » ou « En erreur ». Seule une version entièrement prête peut être publiée. Autoriser la relance manuelle.
+Valider le transfert et l’empreinte, inscrire les métadonnées et enregistrer une tâche durable. Le worker prépare les dérivés hors de la requête web. Afficher « En attente », « En traitement », « Disponible » ou « En erreur ». Dès confirmation de l’original, le propriétaire peut modifier la fiche, récupérer l’original, classer le dessin dans un groupe et le supprimer, même si le traitement initial est en attente, en cours ou en erreur. Seule une version entièrement prête peut être publiée. Autoriser la relance manuelle du traitement initial en erreur.
 
 Issues associées — P02, P05, P14, P23.
 
 ### Q31 · File PostgreSQL
 
-Conserver les tâches dans PostgreSQL, reprendre après redémarrage et proposer trois tentatives automatiques. Régler la concurrence du worker par variable d’environnement. Une reprise ne doit créer ni doublon ni version partielle. L’ordre de fin des tâches ne change pas l’ordre d’import.
+Conserver les tâches dans PostgreSQL, reprendre après redémarrage et prévoir trois tentatives automatiques au total pour un import initial. Un remplacement dispose d’une seule tentative (Q37). Régler la concurrence du worker par variable d’environnement. Une reprise ne doit créer ni doublon ni version partielle. L’ordre de fin des tâches ne change pas l’ordre d’import.
 
-Issues associées — P02, P23.
+Issues associées — P02, P12, P23.
 
 ### Q32 · Suivi toutes les trois secondes
 
@@ -194,7 +198,7 @@ La recherche doit retrouver une planche précise à l’intérieur d’une séri
 
 ### Q07 · Tags propres et hérités
 
-Un groupe et chaque dessin peuvent recevoir leurs propres tags. Un dessin hérite dynamiquement des tags de son groupe. Distinguer visuellement les tags hérités. Un changement du groupe se répercute sur ses dessins. Un déplacement retire uniquement les anciens tags hérités et ajoute ceux du groupe de destination.
+Un groupe et chaque dessin peuvent recevoir leurs propres tags. À l’import, chaque dessin reçoit comme tags propres ceux du lot, complétés par ses ajouts et diminués de ses retraits individuels. Un dessin hérite dynamiquement des tags de son groupe. Distinguer visuellement les tags hérités. Un changement du groupe se répercute sur ses dessins. Un déplacement retire uniquement les anciens tags hérités et ajoute ceux du groupe de destination.
 
 Issues associées — P15, P16, P17.
 
@@ -206,7 +210,7 @@ Issues associées — P16.
 
 ### Q10 · Recherche et filtres cumulables
 
-Rechercher sans distinction de casse ou d’accents dans les titres, descriptions et tags des dessins et des groupes. Combiner tags, support, période de réalisation et type de résultat (dessins individuels ou groupes). Pour le propriétaire, ajouter favoris, visibilité, absence de tags, de description ou de groupe. Une barre compacte ouvre un panneau rétractable. Montrer les filtres actifs amovibles, le total et une remise à zéro.
+Une correspondance sur le titre, la description ou les tags du groupe vaut pour chaque dessin visible du groupe, sous réserve des autres filtres. Rechercher sans distinction de casse ou d’accents dans les titres, descriptions et tags des dessins et des groupes. Combiner tags, support, période de réalisation et type de résultat (dessins individuels ou groupes). Pour le propriétaire, ajouter favoris, visibilité, absence de tags, de description ou de groupe. Une barre compacte ouvre un panneau rétractable. Montrer les filtres actifs amovibles, le total et une remise à zéro.
 
 Issues associées — P16.
 
@@ -272,7 +276,7 @@ Issues associées — P17.
 
 ### Q37 · Remplacer une image
 
-Après confirmation, préparer le nouveau fichier en arrière-plan. L’ancienne version reste utilisable jusqu’au succès. Conserver identifiant, adresse, titre, description, tags, date de réalisation, groupe, visibilité, favori et épinglage. En cas d’échec, garder l’ancien original. Après succès, remplacer le fichier sans historique.
+Après confirmation, préparer le nouveau fichier en arrière-plan. Autoriser un seul remplacement à la fois par dessin. Bloquer la suppression du dessin pendant le remplacement, y compris via son groupe ou une sélection. La visibilité reste modifiable. L’ancienne version reste utilisable jusqu’au succès. Conserver identifiant, adresse, titre, description, tags, date de réalisation, groupe, visibilité, favori et épinglage. Effectuer une seule tentative de traitement. En cas d’échec, écarter le nouveau fichier et ses aperçus sans modifier le dessin ni relancer le traitement. Après succès, remplacer le fichier et tous ses aperçus ensemble, sans historique.
 
 Issues associées — P12, P24.
 
@@ -284,13 +288,13 @@ La corbeille permet d’annuler une erreur de manipulation. La sauvegarde indép
 
 ### Q19 · Corbeille pendant 30 jours
 
-Retirer immédiatement les éléments supprimés de la galerie. Le propriétaire peut les restaurer avec leurs métadonnées jusqu’à la fin du délai, les supprimer définitivement ou vider la corbeille après confirmation. À l’échéance, purger automatiquement les originaux, copies, métadonnées et associations correspondantes.
+Retirer immédiatement les dessins supprimés de la galerie. Toute restauration remet le dessin en privé, quelle que soit sa visibilité précédente. Si son groupe d’origine existe encore, le dessin restauré rejoint la fin du groupe sans remplacer une couverture existante. Sinon, il revient sans groupe. Le propriétaire peut restaurer ses dessins avec leurs autres métadonnées jusqu’à la fin du délai, les supprimer définitivement ou vider la corbeille après confirmation. Le délai expire exactement 720 heures après la mise à la corbeille, indépendamment du fuseau et des changements d’heure. À cet instant, refuser toute restauration et purger automatiquement les originaux, copies, métadonnées et associations correspondantes.
 
 Issues associées — P11, P24.
 
-### Q20 · Un groupe se supprime en entier
+### Q20 · Seuls les dessins vont à la corbeille
 
-Annoncer le nombre de dessins concernés avant confirmation. Déplacer le groupe et son contenu dans la corbeille. Restaurer l’ensemble avec son ordre et sa couverture. Aucune action « Dissocier » en V1. Pour conserver un dessin, le déplacer avant de supprimer son groupe.
+Annoncer le nombre de dessins concernés avant confirmation. Avertir que le groupe disparaît définitivement. Envoyer chacun de ses dessins séparément à la corbeille. Restaurer un ou plusieurs dessins sans groupe. Le propriétaire doit recréer le groupe manuellement s’il le souhaite. Aucune action « Dissocier » en V1. Pour conserver un dessin, le déplacer avant de supprimer son groupe.
 
 Issues associées — P11, P24.
 
@@ -306,7 +310,7 @@ La première version ne comprend ni tâche de sauvegarde intégrée, ni dépôt 
 
 Issues associées — P22, P23, P24.
 
-**Recette R10** — Supprimer une série de 12 planches. La restaurer au 29e jour et vérifier l’ordre et la couverture. Dans un second essai, franchir les 30 jours puis exécuter la purge. Aucun fichier orphelin du groupe ne doit subsister.
+**Recette R10** — Supprimer une série publique de 12 planches publiques. Vérifier 12 dessins distincts dans la corbeille. À J+29, en restaurer un puis deux autres ensemble. Vérifier trois dessins privés sans groupe, leurs anciennes URL inaccessibles aux visiteurs et neuf dessins encore à la corbeille. À J+30, purger les neuf restants sans fichier orphelin et vérifier que les trois restaurés sont intacts.
 
 ## Hypothèses de mise en œuvre à vérifier
 
@@ -320,7 +324,7 @@ Ces précisions complètent les décisions sans modifier le périmètre validé.
 
 **Doublons dans la corbeille** — Signaler le doublon et proposer d’ouvrir la corbeille pour restaurer le dessin. Ne pas le restaurer ou le republier sans action du propriétaire.
 
-**Délimitation des essais** — Interpréter les trois tentatives comme trois exécutions automatiques au total, puis permettre une relance manuelle. Régler la concurrence après un essai sur le VPS.
+**Délimitation des essais** — Pour un import initial uniquement, interpréter les trois tentatives comme trois exécutions automatiques au total, puis permettre une relance manuelle. Régler la concurrence après un essai sur le VPS.
 
 **Navigation et accessibilité** — Sur un écran étroit, placer les informations sous le dessin. Sur tablette et ordinateur, viser le partage 70/30. Tester les contrôles au clavier et au toucher.
 

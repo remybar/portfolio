@@ -2,6 +2,8 @@ import router from '@adonisjs/core/services/router'
 import { readiness } from '#services/readiness'
 import { middleware } from '#start/kernel'
 
+const Gallery = () => import('#controllers/gallery_controller')
+const Account = () => import('#controllers/account_controller')
 const DrawingsController = () => import('#controllers/drawings_controller')
 const SessionsController = () => import('#controllers/sessions_controller')
 
@@ -13,7 +15,13 @@ router.get('/ready', async ({ response }) => {
 
 router
   .group(() => {
-    router.get('/', async ({ inertia }) => inertia.render('status', await readiness()))
+    router.get('/', [Gallery, 'page'])
+    router.get('/dessins/:id/:slug?', [Gallery, 'page']).as('drawing')
+    router.get('/groupes/:id/:slug?', [Gallery, 'page']).as('collection')
+    router.get('/images/:id/:size/:key', [Gallery, 'image'])
+    router.get('/sitemap.xml', [Gallery, 'sitemap'])
+    router.get('/compte/:kind', [Account, 'form'])
+    router.post('/compte/:kind', [Account, 'submit'])
 
     router
       .group(() => {
@@ -24,13 +32,12 @@ router
 
     router
       .group(() => {
-        router.get('/gestion', async ({ inertia, request, session }) =>
-          inertia.render('status', {
-            ...(await readiness()),
-            logoutToken: request.csrfToken,
-            logoutExpired: session.flashMessages.get('expiredForm') === '/logout',
-          })
-        )
+        router.get('/gestion', [Gallery, 'management'])
+        router.get('/gestion/catalogue', [Gallery, 'data'])
+        router.get('/gestion/stockage', [Gallery, 'storage'])
+        router.get('/gestion/images/:id/:size/:key?', [Gallery, 'image']).as('privateImage')
+        router.post('/gestion/actions/:action', [Gallery, 'mutate'])
+        router.post('/gestion/compte/:kind', [Account, 'manage'])
         router.post('/gestion/dessins', [DrawingsController, 'store'])
         router.post('/logout', [SessionsController, 'destroy'])
       })

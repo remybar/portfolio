@@ -1,6 +1,8 @@
 # portfolio
 
-P01 fournit une page de contrôle locale, un serveur web et un worker. P02 ajoute une file durable PostgreSQL et P03 réserve la gestion au propriétaire. P04 ajoute le dépôt privé par HTTP et vérifie les en-têtes des images. P05 génère les aperçus privés dans le worker.
+La galerie publique est accessible à `/`. Le propriétaire se connecte sur `/login` et retrouve ses dessins sur `/gestion`. Sur tablette, utiliser **Ajouter**, choisir les images et enregistrer. Garder la page ouverte jusqu’à la confirmation des transferts. Le worker continue ensuite la préparation des aperçus.
+
+La [préparation du déploiement](docs/v1/exploitation.md) décrit le stockage, le proxy, le SMTP et la purge. Les [décisions V1](docs/v1/autonomie.md) complètent le cahier des charges. La corbeille conserve les dessins pendant 720 heures. Un groupe supprimé doit être recréé manuellement.
 
 ## Premier lancement sur Mac
 
@@ -26,7 +28,7 @@ Ouvrir [portfolio](http://127.0.0.1:3344/). Si le port est occupé, adapter `WEB
 Compose fournit les autres variables validées dans `start/env.ts`. Seul le web est publié sur la boucle locale. PostgreSQL utilise le volume `postgres`. Le service ponctuel `migrate` exécute `node ace migration:run --force` avant le démarrage des deux processus issus de la même image.
 
 - Le web (`node bin/server.js`) vérifie le stockage et la table de suivi. `GET /ready` renvoie 200 si le web est prêt, 503 sinon.
-- Le worker (`node ace worker`) vérifie le répertoire partagé et signale sa présence dans PostgreSQL toutes les cinq secondes. Après quinze secondes sans signal, actualiser la page pour voir son indisponibilité. Docker vérifie aussi le signal local du conteneur.
+- Le worker (`node ace worker`) vérifie le répertoire partagé et signale sa présence dans PostgreSQL toutes les cinq secondes. Après quinze secondes sans signal, `/ready` indique son indisponibilité. Docker vérifie aussi le signal local du conteneur.
 - Les deux processus montent le volume `private` dans `/data/private`, hors de `public`. Ne jamais placer d’original dans les ressources statiques.
 
 Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. Pour arrêter les services en conservant les volumes, utiliser `docker compose down`. Après modification du code, reconstruire avec `docker compose build web`, puis relancer avec `docker compose up -d --wait`.
@@ -94,7 +96,21 @@ Sur le même volume privé, `incoming/<id>` et `originals/<id>` utilisent des li
 
 La migration remet en attente les travaux autrefois marqués disponibles après simple lecture. Chaque tentative écrit dans un répertoire privé distinct. La transaction PostgreSQL enregistre ensemble l’état `available` et la clé `preview_key` après les quatre conversions. Seul ce couple permet de sélectionner les fichiers `$PRIVATE_STORAGE/previews/<id>/<preview_key>/<taille>.webp`. Le worker efface les fichiers incomplets en cas d’erreur et récupère les répertoires abandonnés à la reprise, y compris après un arrêt au dernier essai.
 
-L’image Docker inclut `heif-convert` (paquet Debian `libheif-examples`) pour décoder le HEVC en PNG temporaire privé. Sharp corrige l’orientation et produit quatre WebP sans EXIF, sans agrandissement, en conservant les proportions et la transparence. Les limites sur le grand côté sont 200, 600, 1 920 et 3 840 px. Le zoom à 3 840 px et l’original restent réservés au propriétaire. Aucune route de diffusion n’est ajoutée à cette étape.
+L’image Docker inclut `heif-convert` (paquet Debian `libheif-examples`) pour décoder le HEVC en PNG temporaire privé. Sharp corrige l’orientation et produit quatre WebP sans EXIF, sans agrandissement, en conservant les proportions et la transparence. Les limites sur le grand côté sont 200, 600, 1 920 et 3 840 px. Le zoom à 3 840 px et l’original restent réservés au propriétaire. La gestion donne accès aux originaux et aux quatre aperçus. Les visiteurs peuvent consulter uniquement les aperçus autorisés de 1 920 px ou moins.
+
+## Vérifier la galerie
+
+Avec Docker Desktop, Node 24, pnpm et Google Chrome installés, exécuter les contrôles à la racine. Chaque suite Docker crée un projet et des volumes éphémères avec des données fictives.
+
+```bash
+pnpm build
+pnpm typecheck
+pnpm lint
+pnpm test
+bash tests/persistence.sh gallery
+```
+
+La dernière commande utilise Playwright avec Chrome en mode sans interface et un transport local pour les liens du compte. Aucun SMTP réel ni déploiement requis. Consulter le [compte rendu de recette](docs/v1/recette.md).
 
 ## Vérifier P01 à P05
 
@@ -151,3 +167,7 @@ Les identifiants P01 à P24 figurent dans les titres. Pour un outil qui prend un
 - [Instructions de projet](https://developers.openai.com/codex/guides/agents-md/)
 - [Installation d’AdonisJS](https://docs.adonisjs.com/installation)
 - [Création d’un dépôt avec GitHub CLI](https://cli.github.com/manual/gh_repo_create)
+
+## Image Tenkai
+
+Exécuter `bash tests/tenkai.sh` avec Docker Compose pour tester deux installations temporaires. La [procédure Tenkai](docs/v1/exploitation.md#déploiement-tenkai-depuis-github-actions) décrit la CI, les secrets et la création manuelle des propriétaires.

@@ -32,15 +32,19 @@ export async function generatePreviews(fileId: string) {
     const decoded = join(directory, 'decoded.png')
     const heif = metadata.format === 'heif'
     if (heif) await promisify(execFile)('heif-convert', ['--quiet', path, decoded])
+    let width = 0
+    let height = 0
     for (const size of [200, 600, 1920, 3840]) {
-      await sharp(heif ? decoded : original, options)
+      const info = await sharp(heif ? decoded : original, options)
         .autoOrient()
         .resize(size, size, { fit: 'inside', withoutEnlargement: true })
         .webp()
         .toFile(join(directory, size + '.webp'))
+      width = info.width
+      height = info.height
     }
     if (heif) await unlink(decoded)
-    return { byte_size: original.length, preview_key: key }
+    return { width, height, byte_size: original.length, preview_key: key }
   } catch (error) {
     await rm(directory, { recursive: true, force: true })
     throw error

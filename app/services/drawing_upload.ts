@@ -1,3 +1,4 @@
+import { check, identifier, metadata, serialize, covers, limit, Problem } from '#services/gallery'
 import { createHash } from 'node:crypto'
 import { mkdir, open, link, unlink, readdir, stat, type FileHandle } from 'node:fs/promises'
 import type { IncomingMessage } from 'node:http'
@@ -69,6 +70,21 @@ async function syncDirectory(path: string) {
 }
 
 export async function uploadDrawing(request: IncomingMessage) {
+  const raw = request.headers['x-drawing']
+  let fields: Record<string, unknown> = {}
+  if (raw) {
+    try {
+      fields = JSON.parse(Buffer.from(String(raw), 'base64').toString('utf8'))
+    } catch {
+      throw new UploadError(422, 'Fiche invalide.')
+    }
+    check(fields && typeof fields === 'object')
+  }
+  const attributes = metadata(fields)
+  const target = fields.replace ? identifier(fields.replace) : null
+  const key = fields.key ? String(fields.key) : null
+  if (key) check(/^[0-9a-f-]{36}$/i.test(key))
+  if (fields.count !== undefined) check(Number(fields.count) <= limit, 'Lot trop grand.')
   checkSize(Number(request.headers['content-length']))
   await mkdir(incoming, { recursive: true })
   await mkdir(originals, { recursive: true })
@@ -83,17 +99,63 @@ export async function uploadDrawing(request: IncomingMessage) {
     const format = await imageFormat(path)
     const result = await db.transaction(async (trx) => {
       await trx.rawQuery('SELECT pg_advisory_xact_lock(?::bigint)', [id])
+      await serialize(trx)
+      if (key) {
+        const prior = await trx.from('drawings').where('request_id', key).first()
+        if (prior) {
+          check(prior.sha256 === data.sha256, 'Envoi déjà utilisé.', 409)
+          return { status: 'created', id: prior.id }
+        }
+      }
+      if (target) {
+        const drawing = await trx
+          .from('drawings as d')
+          .join('file_jobs as j', 'j.file_id', 'd.source_id')
+          .where('d.id', target)
+          .whereNull('d.deleted_at')
+          .whereNull('d.replacement_for')
+          .where('j.state', 'available')
+          .first()
+        check(drawing && fields.confirmed === true, 'Remplacement indisponible.', 409)
+        check(
+          !(await trx.from('drawings').where('replacement_for', target).first()),
+          'Remplacement en cours.',
+          409
+        )
+      }
+      if (attributes.group_id) {
+        const group = await trx.from('collections').where('id', String(attributes.group_id)).first()
+        check(group, 'Groupe introuvable.', 409)
+        if (attributes.is_public && group.is_public)
+          check(fields.confirmed === true, 'Publication à confirmer.', 409)
+      } else if (attributes.is_public)
+        check(fields.confirmed === true, 'Publication à confirmer.', 409)
       const inserted = await trx
         .table('drawings')
-        .insert({ id, ...data, format })
+        .insert({
+          id,
+          ...data,
+          format,
+          source_id: id,
+          position: trx.raw('coalesce((select max(position) from drawings),0)+1'),
+          request_id: key,
+          ...(target ? { replacement_for: target } : attributes),
+        })
         .onConflict('sha256')
         .ignore()
         .returning('id')
       if (!inserted.length) {
         const existing = await trx.from('drawings').where('sha256', data.sha256).firstOrFail()
-        return { status: 'duplicate', id: existing.id }
+        if (raw && existing.replacement_for)
+          throw new Problem(409, 'Cette image est en cours de remplacement.')
+        return {
+          status: 'duplicate',
+          id: existing.id,
+          ...(raw ? { trashed: Boolean(existing.deleted_at) } : {}),
+        }
       }
       if (!(await enqueueFile(id, trx))) throw new Error('Identifiant de travail déjà utilisé')
+      if (attributes.group_id) await covers(trx)
       await syncDirectory(incoming)
       await link(path, join(originals, id))
       keepWitness = true
@@ -125,7 +187,7 @@ export async function recoverUploads() {
         saved &&
         saved.ino === pending.ino &&
         saved.dev === pending.dev &&
-        !(await trx.from('drawings').where('id', id).first())
+        !(await trx.from('drawings').where('source_id', id).first())
       ) {
         await unlink(original)
       }

@@ -52,6 +52,9 @@ export default function Login({ csrfToken, error }: { csrfToken: string; error?:
             Se connecter <ArrowRight size={18} />
           </button>
         </form>
+        <a className="text-primary" href="/compte/oubli">
+          Mot de passe oublié ?
+        </a>
       </Card>
     </main>
   )
