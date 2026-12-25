@@ -55,7 +55,7 @@ async function revoke(trx: Tx, password?: string) {
 }
 async function newPassword(value: unknown) {
   const password = String(value ?? '')
-  check(password.length >= 15 && password.length <= 256, 'Choisissez entre 15 et 256 caractères.')
+  check(password.length >= 10 && password.length <= 256, 'Choisissez entre 10 et 256 caractères.')
   return hash.make(password)
 }
 export default class AccountController {

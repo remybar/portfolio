@@ -26,7 +26,13 @@ for id in one two; do
   stack "$id" up -d --wait postgres
   start_web "$id"
   test "$(sql "$id" 'SELECT count(*) FROM owners')" = 0
-  export OWNER_EMAIL="$id@example.test" OWNER_PASSWORD="$seed-owner-$id"
+  export OWNER_EMAIL="$id@example.test" OWNER_PASSWORD="123456789"
+  if stack "$id" exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create; then
+    echo "Mot de passe trop court accepté" >&2
+    exit 1
+  fi
+  test "$(sql "$id" 'SELECT count(*) FROM owners')" = 0
+  export OWNER_PASSWORD="${seed:0:7}$id"
   stack "$id" exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
   test "$(sql "$id" 'SELECT email FROM owners')" = "$OWNER_EMAIL"
 done

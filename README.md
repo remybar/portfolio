@@ -51,7 +51,7 @@ Les états sont `pending` (En attente), `processing` (En traitement), `available
 
 ## Installer le propriétaire (P03)
 
-Après le démarrage de Compose, exécuter une fois la commande suivante. Saisir une adresse e-mail et un mot de passe de 15 à 256 caractères. La saisie du mot de passe reste masquée. Les deux variables ne sont transmises qu’à la commande d’installation.
+Après le démarrage de Compose, exécuter une fois la commande suivante. Saisir une adresse e-mail et un mot de passe de 10 à 256 caractères. La saisie du mot de passe reste masquée. Les deux variables ne sont transmises qu’à la commande d’installation.
 
 ```bash
 (

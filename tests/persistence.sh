@@ -26,7 +26,7 @@ sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 compose build web
 start
 if [ "${1:-}" = gallery ]; then
-  export OWNER_EMAIL='test@example.test' OWNER_PASSWORD='portfolio test 123456'
+  export OWNER_EMAIL='test@example.test' OWNER_PASSWORD='test123456'
   compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
   export COMPOSE_PROJECT_NAME="$project"
   node tests/gallery.mjs "$url"

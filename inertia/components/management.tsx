@@ -218,10 +218,10 @@ export function SettingsPanel({
               <input
                 name={kind}
                 type={kind}
-                minLength={i ? 15 : undefined}
+                minLength={i ? 10 : undefined}
                 autoComplete={i ? 'new-password' : 'email'}
                 placeholder={
-                  i ? 'Nouveau mot de passe (15 caractères minimum)' : 'Nouvelle adresse e-mail'
+                  i ? 'Nouveau mot de passe (10 caractères minimum)' : 'Nouvelle adresse e-mail'
                 }
                 required
               />

@@ -29,7 +29,7 @@ export default function Account({ kind }: { kind: string }) {
         ) : kind === 'reset' ? (
           <label>
             Nouveau mot de passe
-            <input name="password" type="password" minLength={15} required />
+            <input name="password" type="password" minLength={10} required />
           </label>
         ) : null}
         <button className="primary">

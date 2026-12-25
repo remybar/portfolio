@@ -15,7 +15,7 @@ export default class CreateOwner extends BaseCommand {
       password: process.env.OWNER_PASSWORD,
     })
     if (error) {
-      this.logger.error('Fournir OWNER_EMAIL et OWNER_PASSWORD (15 à 256 caractères).')
+      this.logger.error('Fournir OWNER_EMAIL et OWNER_PASSWORD (10 à 256 caractères).')
       this.exitCode = 1
       return
     }
