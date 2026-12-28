@@ -1,8 +1,20 @@
 # portfolio
 
-La galerie publique est accessible à `/`. Le propriétaire se connecte sur `/login` et retrouve ses dessins sur `/gestion`. Sur tablette, utiliser **Ajouter**, choisir les images et enregistrer. Garder la page ouverte jusqu’à la confirmation des transferts. Le worker continue ensuite la préparation des aperçus.
+La galerie publique est accessible à `/`. Le propriétaire se connecte sur `/login` et retrouve ses dessins sur `/gestion`. Sur laptop, mobile ou tablette, utiliser **Ajouter**, choisir les images et enregistrer. Garder la page ouverte jusqu’à la confirmation des transferts. Le worker continue ensuite la préparation des aperçus.
 
 La [préparation du déploiement](docs/v1/exploitation.md) décrit le stockage, le proxy, Resend et la purge. Les [décisions V1](docs/v1/autonomie.md) complètent le cahier des charges. La corbeille conserve les dessins pendant 720 heures. Un groupe supprimé doit être recréé manuellement.
+
+## V1.1
+
+Lire le [plan, la recette et la procédure de migration](docs/v1.1/README.md) avant toute mise à jour. Pour modifier un lot, utiliser **Sélectionner**, Ctrl/Cmd + clic, Maj + clic ou un appui long. Dans **Modifier la sélection**, seuls les champs renseignés changent. **Réglages → Apparence** permet un aperçu privé du thème avant application à tout le portfolio. Yoru est fourni.
+
+Le domaine principal est celui de `APP_URL`. Après avoir installé le premier propriétaire et configuré Resend, ajouter un autre domaine HTTPS au proxy puis inviter son propriétaire avec la commande suivante. La répéter renouvelle une invitation en attente.
+
+```bash
+docker compose exec -e OWNER_DOMAIN=second.example.test -e OWNER_EMAIL=second@example.test web node ace owner:invite
+```
+
+Configurer `ADMIN_EMAIL` pour activer les alertes à 50, 75, 90 et 100 %. Les valeurs initiales sont `STORAGE_BUDGET_BYTES=30000000000`, `STORAGE_RESERVE_BYTES=5000000000`, `WORKER_MEMORY=768m` sous Compose et `IMAGE_TIMEOUT_SECONDS=120`. Recréer les services après modification.
 
 ## Premier lancement sur Mac
 
@@ -23,7 +35,7 @@ docker compose ps
 curl -fsS http://127.0.0.1:3344/ready
 ```
 
-Ouvrir [portfolio](http://127.0.0.1:3344/). Si le port est occupé, adapter `WEB_PORT` dans `.env`. Conserver les deux secrets lors des lancements suivants. PostgreSQL initialise son mot de passe à la création du volume.
+Ouvrir [portfolio](http://localhost:3344/) sur le domaine défini par `APP_URL`. Si le port est occupé, adapter `WEB_PORT` et `APP_URL` dans `.env`. Conserver les deux secrets lors des lancements suivants. PostgreSQL initialise son mot de passe à la création du volume.
 
 Compose fournit les autres variables validées dans `start/env.ts`. Seul le web est publié sur la boucle locale. PostgreSQL utilise le volume `postgres`. Le service ponctuel `migrate` exécute `node ace migration:run --force` avant le démarrage des deux processus issus de la même image.
 
@@ -35,7 +47,7 @@ Pour consulter les journaux, utiliser `docker compose logs web worker migrate`. 
 
 ## File de fichiers (P02)
 
-Le worker utilise l’adaptateur PostgreSQL de Lucid. Régler `WORKER_CONCURRENCY` dans `.env` entre 1 et 8 (2 par défaut, pour laisser des connexions libres au suivi). Recréer le worker après modification.
+Le worker utilise l’adaptateur PostgreSQL de Lucid. La V1.1 impose un seul traitement à la fois sur toute l’installation. Le worker alterne entre les comptes ayant des fichiers en attente.
 
 Chaque ligne de `file_jobs` porte un identifiant numérique unique. L’import appelle `enqueueFile(id, trx)` dans sa transaction. Le worker lit `$PRIVATE_STORAGE/originals/<id>` et enregistre sa taille une fois les quatre aperçus prêts.
 

@@ -1,46 +1,26 @@
-import { randomBytes, createHash } from 'node:crypto'
-import { mkdir, writeFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { ownerId } from '#services/portfolio'
+import { send, digest } from '#services/account_links'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
 import hash from '@adonisjs/core/services/hash'
 import limiter from '@adonisjs/limiter/services/main'
-import { sendWithResend } from '#services/resend'
-import env from '#start/env'
-import { check, clean, root, type Tx } from '#services/gallery'
+
+import { check, clean, type Tx } from '#services/gallery'
 import { login } from '#validators/owner'
 import Owner from '#models/owner'
 
-const digest = (token: string) => createHash('sha256').update(token).digest('hex')
 const attempts = limiter.use({ requests: 12, duration: '10 minutes' })
-async function send(kind: string, email: string) {
-  const token = randomBytes(32).toString('hex')
-  const url = env.get('APP_URL').replace(/\/$/, '') + '/compte/' + kind + '#' + token
-  const subject =
-    kind === 'adresse' ? 'Confirmer votre adresse' : 'Réinitialiser votre mot de passe'
-  const text = subject + ' sur portfolio (30 minutes)\n' + url
-  const values = { digest: digest(token), email, expires_at: db.raw("now()+interval '30 minutes'") }
-  await db
-    .table('account_links')
-    .insert({ kind, ...values })
-    .onConflict('kind')
-    .merge()
-  if (process.env.MAIL_TRANSPORT === 'test') {
-    await mkdir(join(root, 'mail'), { recursive: true })
-    await writeFile(join(root, 'mail', kind), text, { mode: 0o600 })
-  } else {
-    const sent = await sendWithResend({ to: email, subject, text })
-    check(sent, 'Envoi du lien impossible. Réessayez plus tard.', 503)
-  }
-}
 async function revoke(trx: Tx, password?: string) {
-  await trx.from('remember_me_tokens').where('tokenable_id', 1).delete()
+  await trx.from('remember_me_tokens').where('tokenable_id', ownerId()).delete()
   const [owner] = await trx
     .from('owners')
-    .where('id', 1)
-    .update({ generation: trx.raw('generation+1'), ...(password ? { password } : {}) })
+    .where('id', ownerId())
+    .update({
+      generation: trx.raw('generation+1'),
+      ...(password ? { password, invited: false } : {}),
+    })
     .returning('generation')
-  await trx.from('account_links').delete()
+  await trx.from('account_links').where('owner_id', ownerId()).delete()
   return owner.generation
 }
 async function newPassword(value: unknown) {
@@ -52,22 +32,24 @@ export default class AccountController {
   async form({ inertia, params, response }: HttpContext) {
     response.header('Cache-Control', 'no-store')
     response.header('X-Robots-Tag', 'noindex')
-    if (!['oubli', 'adresse', 'reset'].includes(params.kind)) return response.notFound()
+    if (!['oubli', 'adresse', 'reset', 'invitation'].includes(params.kind))
+      return response.notFound()
     return inertia.render('account', { kind: params.kind })
   }
   async submit({ params, request, logger }: HttpContext) {
-    await attempts.consume(request.ip())
+    await attempts.consume(ownerId() + ':' + request.ip())
     if (params.kind === 'oubli') {
       const email = clean(request.input('email', ''), 254).toLowerCase()
-      const owner = await Owner.findBy('email', email)
+      const owner = await Owner.query().where('id', ownerId()).where('email', email).first()
       if (owner) void send('reset', email).catch(() => logger.error('Envoi du lien impossible'))
       return { message: 'Si cette adresse est connue, un lien sera envoyé.' }
     }
-    check(['reset', 'adresse'].includes(params.kind))
-    const password = params.kind === 'reset' ? await newPassword(request.input('password')) : null
+    check(['reset', 'adresse', 'invitation'].includes(params.kind))
+    const password = params.kind !== 'adresse' ? await newPassword(request.input('password')) : null
     return db.transaction(async (trx) => {
       const link = await trx
         .from('account_links')
+        .where('owner_id', ownerId())
         .where('kind', params.kind)
         .where('digest', digest(String(request.input('token'))))
         .whereRaw('expires_at>now()')
@@ -76,14 +58,14 @@ export default class AccountController {
       check(link, 'Lien expiré ou déjà utilisé.', 410)
       if (password) await revoke(trx, password)
       else {
-        await trx.from('owners').where('id', 1).update({ email: link.email })
-        await trx.from('account_links').delete()
+        await trx.from('owners').where('id', ownerId()).update({ email: link.email })
+        await trx.from('account_links').where('owner_id', ownerId()).delete()
       }
       return { message: 'Modification enregistrée.' }
     })
   }
   async manage({ params, request, session, auth }: HttpContext) {
-    await attempts.consume('owner:' + request.ip())
+    await attempts.consume('owner:' + ownerId() + ':' + request.ip())
     if (params.kind === 'logout') {
       await db.transaction((trx) => revoke(trx))
       await auth.use('web').logout()

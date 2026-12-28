@@ -1,12 +1,12 @@
+import { ownerId } from '#services/portfolio'
 import { join } from 'node:path'
-import { readdir, stat } from 'node:fs/promises'
+import { storage, reserve, release } from '#services/storage'
 import type { HttpContext } from '@adonisjs/core/http'
 import db from '@adonisjs/lucid/services/db'
-import env from '#start/env'
+import { currentPortfolio } from '#services/portfolio'
 import { catalogue, joins, preferences, root, urlFor, visible } from '#services/gallery'
 import { change } from '#services/changes'
 
-const base = env.get('APP_URL').replace(/\/$/, '')
 async function headers({ response }: HttpContext, owner = false) {
   response.header('Cache-Control', 'private, no-store')
   const settings = owner ? {} : await preferences()
@@ -45,7 +45,9 @@ export default class GalleryController {
       title = item.title || 'Sans titre'
       description = item.description || ''
     }
-    ctx.view.share({ seo: indexed ? { title, description, url: base + canonical } : null })
+    ctx.view.share({
+      seo: indexed ? { title, description, url: currentPortfolio().origin + canonical } : null,
+    })
     return ctx.inertia.render('gallery', { owner: false, initial })
   }
   async sitemap(ctx: HttpContext) {
@@ -60,7 +62,9 @@ export default class GalleryController {
       .type('application/xml')
       .send(
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' +
-          paths.map((path) => '<url><loc>' + base + path + '</loc></url>').join('') +
+          paths
+            .map((path) => '<url><loc>' + currentPortfolio().origin + path + '</loc></url>')
+            .join('') +
           '</urlset>'
       )
   }
@@ -75,8 +79,8 @@ export default class GalleryController {
     const {
       rows: [file],
     } = await db.rawQuery(
-      `select d.source_id,d.format,j.preview_key ${joins} where d.id=? and ${owner ? 'd.replacement_for is null' : visible}`,
-      [params.id]
+      `select d.source_id,d.format,j.preview_key ${joins} where d.owner_id=? and d.id=? and ${owner ? 'd.replacement_for is null' : visible}`,
+      [ownerId(), params.id]
     )
     if (!file) return response.notFound('Introuvable')
     if (original) {
@@ -98,27 +102,13 @@ export default class GalleryController {
     return change(params.action, request.body())
   }
   async storage() {
-    async function bytes(path: string): Promise<number> {
-      const entries = await readdir(path, { withFileTypes: true }).catch(
-        (e: NodeJS.ErrnoException) => {
-          if (e.code === 'ENOENT') return []
-          throw e
-        }
-      )
-      let sum = 0
-      for (const entry of entries) {
-        const full = join(path, entry.name)
-        if (entry.isDirectory()) sum += await bytes(full)
-        if (entry.isFile()) {
-          const info = await stat(full).catch(() => ({ size: 0 }))
-          sum += info.size
-        }
-      }
-      return sum
-    }
-    return {
-      originals: await bytes(join(root, 'originals')),
-      previews: await bytes(join(root, 'previews')),
-    }
+    return db.transaction((trx) => storage(trx))
+  }
+  async reserve({ request }: HttpContext) {
+    return reserve(request.input('files'))
+  }
+  async release({ request }: HttpContext) {
+    await release(request.input('keys'))
+    return { ok: true }
   }
 }

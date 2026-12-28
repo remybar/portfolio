@@ -1,3 +1,4 @@
+import { Password } from '~/components/password'
 import { useState } from 'react'
 import { api } from '~/lib/api'
 export default function Account({ kind }: { kind: string }) {
@@ -26,17 +27,19 @@ export default function Account({ kind }: { kind: string }) {
             Adresse e-mail
             <input name="email" type="email" required />
           </label>
-        ) : kind === 'reset' ? (
+        ) : ['reset', 'invitation'].includes(kind) ? (
           <label>
             Nouveau mot de passe
-            <input name="password" type="password" minLength={10} required />
+            <Password name="password" autoComplete="new-password" minLength={10} required />
           </label>
         ) : null}
         <button className="primary">
           {forgot
             ? 'Recevoir un lien'
-            : kind === 'reset'
-              ? 'Modifier le mot de passe'
+            : ['reset', 'invitation'].includes(kind)
+              ? kind === 'invitation'
+                ? 'Créer mon mot de passe'
+                : 'Modifier le mot de passe'
               : 'Confirmer mon adresse'}
         </button>
         <p role="status">{message}</p>

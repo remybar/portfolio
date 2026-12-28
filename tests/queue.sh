@@ -22,8 +22,8 @@ compose start worker
 await_state 1 processing
 write_image 3
 job enqueue 3
-await_state 3 available
 sleep 6
+await_state 3 pending
 test "$(sql "SELECT attempts FROM file_jobs WHERE file_id = 1")" = 1
 abandoned=$(compose exec -T web ls /data/private/previews/1)
 test -n "$abandoned"
@@ -32,6 +32,7 @@ compose exec -T web sh -c 'cd "$PRIVATE_STORAGE" && unlink originals/1'
 write_image 1
 compose start worker
 await_state 1 available
+await_state 3 available
 test "$(compose exec -T web ls /data/private/previews/1)" = "$(sql 'SELECT preview_key FROM file_jobs WHERE file_id = 1')"
 compose exec -T web /usr/bin/test ! -e "/data/private/previews/1/$abandoned"
 test "$(sql 'SELECT attempts, byte_size FROM file_jobs WHERE file_id = 1')" = "2|$bytes"

@@ -100,7 +100,26 @@ export default function Gallery({
   const [options, setOptions] = useState<Options>(() =>
     owner ? lib.settings.owner || defaults : stored('visitor', lib.settings.visitor || defaults)
   )
-  const [selected, select] = useState<string[] | null>(null)
+  const [selected, setSelection] = useState<string[] | null>(null)
+  const [preview, setPreview] = useState('')
+  const theme = preview || lib.settings.theme || 'yoru'
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+  }, [theme])
+  const [review, setReview] = useState(false)
+  const anchor = useRef('')
+  const hold = useRef<number | undefined>(undefined)
+  const held = useRef(false)
+  function select(ids: string[] | null) {
+    setSelection(ids)
+    if (!ids) {
+      setReview(false)
+      anchor.current = ''
+    }
+  }
+  function include(ids: string[]) {
+    select([...new Set([...(selected || []), ...ids])])
+  }
   const [fullscreen, expand] = useState(false)
   const [count, more] = useState(30)
   const [slide, show] = useState(0)
@@ -144,13 +163,16 @@ export default function Gallery({
   }, [owner])
   const current = lib.drawings.find((d) => 'd' + d.id === route)
   const group = lib.groups.find((g) => g.id === scope)
-  const cards = results(
-    lib,
-    selected && !scope && !trash ? { ...filters, kind: 'single' } : filters,
-    options,
-    scope,
-    trash
-  )
+  const filtered = results(lib, filters, options, scope, trash)
+  const available = filtered.flatMap((c) => c.members.map((m) => m.id))
+  const visibleIds = new Set(available)
+  const hidden = selected?.filter((id) => !visibleIds.has(id)).length || 0
+  const cards =
+    review && selected
+      ? results(lib, { ...empty, kind: 'single' }, options, '', trash).filter((c) =>
+          selected.includes(c.item.id)
+        )
+      : filtered
   const shown = cards.slice(0, count)
   const direct = cards.flatMap((c) => c.members)
   const neighbors = current && !direct.some((d) => d.id === current.id) ? [current] : direct
@@ -248,6 +270,7 @@ export default function Gallery({
   async function act(action: string, data: object) {
     try {
       await api('/gestion/actions/' + action, data)
+      if (action === 'settings') setPreview('')
       await refresh()
       open('')
       select(null)
@@ -263,17 +286,19 @@ export default function Gallery({
     drop(input)
     open('add')
   }
-  function pick(item: Item) {
-    if (selected) {
-      if (item.medium)
-        select(
-          selected.includes(item.id)
-            ? selected.filter((id) => id !== item.id)
-            : [...selected, item.id]
-        )
-      return
+  function toggle(id: string, range = false) {
+    const order = direct.map((d) => d.id)
+    const start = order.indexOf(anchor.current)
+    const end = order.indexOf(id)
+    if (range && start >= 0 && end >= 0)
+      include(order.slice(Math.min(start, end), Math.max(start, end) + 1))
+    else {
+      anchor.current = id
+      select(selected?.includes(id) ? selected.filter((x) => x !== id) : [...(selected || []), id])
     }
-    visit(item)
+  }
+  function stopHold() {
+    window.clearTimeout(hold.current)
   }
   function reposition(from: number, to: number) {
     if (from < 0 || to < 0 || from === to || to >= ordered.length) return
@@ -289,8 +314,31 @@ export default function Gallery({
         <button
           className="work"
           aria-label={title(i)}
-          disabled={!!selected && !i.medium}
-          onClick={() => pick(i)}
+          onPointerDown={(e) => {
+            held.current = false
+            if (!owner || !i.medium || e.pointerType !== 'touch') return
+            stopHold()
+            hold.current = window.setTimeout(() => {
+              held.current = true
+              toggle(i.id)
+            }, 500)
+          }}
+          onPointerUp={stopHold}
+          onPointerCancel={stopHold}
+          onPointerLeave={stopHold}
+          onContextMenu={(e) => {
+            if (owner && i.medium) e.preventDefault()
+          }}
+          onClick={(e) => {
+            if (held.current) {
+              held.current = false
+              return
+            }
+            if (owner && i.medium && (selected || e.ctrlKey || e.metaKey || e.shiftKey))
+              toggle(i.id, e.shiftKey)
+            else if (selected) include(c.members.map((m) => m.id))
+            else visit(i)
+          }}
         >
           <span
             className="art"
@@ -321,7 +369,6 @@ export default function Gallery({
                 {filterOn ? c.members.length + '/' + c.total : c.total}
               </span>
             )}
-            {chosen && <span className="badge">✓</span>}
           </span>
           {options.titles && <strong>{title(i)}</strong>}
           {options.dates && <small>{c.period}</small>}
@@ -337,6 +384,28 @@ export default function Gallery({
           )}
           {owner && d && (d.replacing || d.replacement_error) && <small>{statusLabel(d)}</small>}
         </button>
+        {owner && c.members.length > 0 && (
+          <button
+            className={'choose ' + (selected ? 'selecting' : '')}
+            aria-label={
+              i.medium
+                ? 'Sélectionner ' + title(i)
+                : 'Sélectionner les dessins du groupe ' + title(i)
+            }
+            aria-pressed={c.members.every((m) => selected?.includes(m.id))}
+            onClick={(e) =>
+              i.medium ? toggle(i.id, e.shiftKey) : include(c.members.map((m) => m.id))
+            }
+          >
+            {c.members.every((m) => selected?.includes(m.id)) ? (
+              '✓'
+            ) : i.medium ? (
+              '□'
+            ) : (
+              <ListChecks />
+            )}
+          </button>
+        )}
         {owner && !trash && !selected && (
           <button
             className="heart"
@@ -387,6 +456,22 @@ export default function Gallery({
         }
       }}
     >
+      {owner && preview && (
+        <div className="row selection">
+          Aperçu privé · {lib.themes.find((t) => t.id === theme)?.name}
+          <button
+            onClick={() => {
+              setPreview('')
+              open('settings')
+            }}
+          >
+            Annuler
+          </button>
+          <button className="primary" onClick={() => act('settings', { theme: preview })}>
+            Appliquer
+          </button>
+        </div>
+      )}
       {owner && (
         <aside>
           <button
@@ -670,7 +755,20 @@ export default function Gallery({
         )}
         {selected && (
           <div className="row selection">
-            {selected.length} sélectionné(s){' '}
+            <strong>
+              {selected.length} sélectionné{selected.length > 1 ? 's' : ''}
+            </strong>
+            {!!hidden && <span>dont {hidden} masqué(s) par les filtres</span>}
+            {!review && <button onClick={() => include(available)}>Tout sélectionner</button>}
+            <button
+              disabled={!selected.length && !review}
+              onClick={() => {
+                setReview(!review)
+                show(0)
+              }}
+            >
+              {review ? 'Retour aux résultats' : 'Voir la sélection'}
+            </button>
             {trash ? (
               <>
                 <button
@@ -682,10 +780,20 @@ export default function Gallery({
                 <button onClick={() => danger(selected, true)}>Supprimer définitivement</button>
               </>
             ) : (
-              <button disabled={!selected.length} onClick={() => open('bulk')}>
-                Modifier la sélection
-              </button>
+              <>
+                <button
+                  className="primary"
+                  disabled={!selected.length}
+                  onClick={() => open('bulk')}
+                >
+                  Modifier la sélection
+                </button>
+                <button disabled={!selected.length} onClick={() => danger(selected)}>
+                  Corbeille
+                </button>
+              </>
             )}
+            <button onClick={() => select(null)}>Quitter la sélection</button>
           </div>
         )}
         {!cards.length ? (
@@ -803,6 +911,10 @@ export default function Gallery({
             </div>
           ) : owner && panel === 'settings' ? (
             <SettingsPanel
+              preview={(id) => {
+                open('')
+                setPreview(id)
+              }}
               lib={lib}
               act={act}
               options={options}

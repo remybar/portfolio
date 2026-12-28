@@ -3,9 +3,9 @@ set -euo pipefail
 
 export APP_KEY=$(openssl rand -hex 32)
 export DB_PASSWORD=$(openssl rand -hex 24)
-export WEB_BIND_PORT=0
+export WEB_BIND_PORT=0 APP_URL=http://127.0.0.1
 export UPLOAD_MAX_BYTES=${UPLOAD_MAX_BYTES:-1000000}
-export WORKER_CONCURRENCY=2
+export WORKER_CONCURRENCY=1
 export MAIL_TRANSPORT=test
 project="portfolio-test-$(openssl rand -hex 6)"
 compose() { docker compose --env-file .env.example -p "$project" "$@"; }
@@ -23,13 +23,31 @@ start() {
 }
 sql() { compose exec -T postgres psql -U portfolio -d portfolio -Atc "$1"; }
 
+if [ "${1:-}" = portfolios ]; then export STORAGE_BUDGET_BYTES=1000000 ADMIN_EMAIL=admin@example.test; fi
 compose build web
+if [ "${1:-}" = migration ]; then source tests/migration.sh; exit 0; fi
 start
+if [ "${1:-}" = portfolios ]; then
+  export OWNER_EMAIL='test@example.test' OWNER_PASSWORD='test123456'
+  compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
+  compose exec -T -e OWNER_DOMAIN=second.test -e OWNER_EMAIL=second@example.test web node ace owner:invite
+  export INVITE_TOKEN=$(compose exec -T web cat /data/private/mail/2-invitation | tail -1 | cut -d'#' -f2)
+  node tests/portfolios.mjs "$url"
+  for attempt in {1..35}; do
+    if [ "$(sql 'select count(*) from storage_alerts')" = 4 ]; then break; fi
+    sleep 1
+  done
+  for threshold in 50 75 90 100; do
+    compose exec -T web grep -q 'second.test' "/data/private/mail/storage-$threshold"
+  done
+  exit 0
+fi
 if [ "${1:-}" = gallery ]; then
   export OWNER_EMAIL='test@example.test' OWNER_PASSWORD='test123456'
   compose exec -T -e OWNER_EMAIL -e OWNER_PASSWORD web node ace owner:create
   export COMPOSE_PROJECT_NAME="$project"
   node tests/gallery.mjs "$url"
+  test "$(curl -s -H 'Host: unknown.test' -o /dev/null -w '%{http_code}' "$url/")" = 404
   exit 0
 fi
 if [ "${1:-}" = queue ]; then source tests/queue.sh; exit 0; fi

@@ -1,3 +1,5 @@
+import { themes } from '#services/themes'
+import { ownerId } from '#services/portfolio'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import env from '#start/env'
@@ -88,16 +90,19 @@ export async function serialize(trx: Tx) {
   await trx.rawQuery('select pg_advisory_xact_lock(-76543)')
 }
 export async function covers(trx: Tx) {
-  await trx.rawQuery(`update collections c set cover=(select id from drawings d where d.group_id=c.id
+  await trx.rawQuery(
+    `update collections c set cover=(select id from drawings d where d.group_id=c.id
     and d.deleted_at is null order by position,id limit 1)
-    where not exists(select 1 from drawings d where d.group_id=c.id and d.id=c.cover and d.deleted_at is null)`)
+    where c.owner_id=? and not exists(select 1 from drawings d where d.group_id=c.id and d.id=c.cover and d.deleted_at is null)`,
+    [ownerId()]
+  )
 }
 export const visible = `d.deleted_at is null and d.replacement_for is null and d.is_public
   and (d.group_id is null or g.is_public) and j.state='available' and j.preview_key is not null`
 export const joins =
   'from drawings d join file_jobs j on j.file_id=d.source_id left join collections g on g.id=d.group_id'
 export async function preferences() {
-  const owner = await db.from('owners').select('settings').first()
+  const owner = await db.from('owners').where('id', ownerId()).select('settings').first()
   return owner?.settings ?? {}
 }
 type RecordItem = {
@@ -154,8 +159,8 @@ export async function catalogue(owner: boolean) {
   const settings = await preferences()
   const snapshot = await db.transaction(async (trx) => {
     await trx.rawQuery('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
-    const drawings =
-      await trx.rawQuery(`select d.id,d.title,d.description,d.tags,d.medium,d.drawn_on::text,d.group_id,
+    const drawings = await trx.rawQuery(
+      `select d.id,d.title,d.description,d.tags,d.medium,d.drawn_on::text,d.group_id,
     j.width,j.height,j.preview_key,d.created_at,d.updated_at,
     row_number() over(partition by d.group_id,(d.deleted_at is null) order by d.position,d.id)::int as rank,d.pinned
     ${
@@ -164,11 +169,15 @@ export async function catalogue(owner: boolean) {
       exists(select 1 from drawings r where r.replacement_for=d.id) as replacing`
         : ''
     }
-    ${joins} where ${owner ? 'd.replacement_for is null' : visible} order by d.id`)
-    const groups =
-      await trx.rawQuery(`select c.id,c.title,c.description,c.tags,c.cover,c.pinned,c.created_at,c.updated_at
+    ${joins} where d.owner_id=? and ${owner ? 'd.replacement_for is null' : visible} order by d.id`,
+      [ownerId()]
+    )
+    const groups = await trx.rawQuery(
+      `select c.id,c.title,c.description,c.tags,c.cover,c.pinned,c.created_at,c.updated_at
     ${owner ? ',c.favorite,c.is_public' : ''}
-    from collections c ${owner ? '' : `where c.is_public and exists(select 1 ${joins} where d.group_id=c.id and ${visible})`}`)
+    from collections c where c.owner_id=? ${owner ? '' : `and c.is_public and exists(select 1 ${joins} where d.group_id=c.id and ${visible})`}`,
+      [ownerId()]
+    )
     return { drawings: drawings.rows, groups: groups.rows }
   })
   const drawings: RecordItem[] = snapshot.drawings
@@ -197,7 +206,7 @@ export async function catalogue(owner: boolean) {
   return {
     ...snapshot,
     order,
-    settings: owner ? settings : { visitor: settings.visitor },
-    ...(owner ? { limit, maxBytes } : {}),
+    settings: owner ? settings : { visitor: settings.visitor, theme: settings.theme || 'yoru' },
+    ...(owner ? { limit, maxBytes, themes } : {}),
   }
 }

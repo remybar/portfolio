@@ -23,30 +23,40 @@ export async function retryFile(fileId: string) {
     .from('file_jobs')
     .where('file_id', fileId)
     .where('state', 'failed')
-    .update({ state: 'pending', attempts: 0, claimed_at: null })
+    .update({ state: 'pending', attempts: 0, retry_at: null, claimed_at: null })
 }
 
 export async function runNextFile() {
+  return db.transaction(async (lock) => {
+    const { rows } = await lock.rawQuery('select pg_try_advisory_xact_lock(-76544) as acquired')
+    if (!rows[0].acquired) return false
+    return processOne()
+  })
+}
+async function processOne() {
   // La réservation est visible avant le traitement. Après un arrêt brutal,
   // PostgreSQL libère le verrou et la réservation redevient éligible.
   const { rows } = await db.rawQuery(
     `
     WITH candidate AS (
-      SELECT file_id, attempts = ? OR (attempts>0 AND exists(select 1 from drawings d where d.source_id=file_id and d.replacement_for is not null)) AS exhausted FROM file_jobs
-      WHERE (state = 'pending' OR (state = 'processing' AND claimed_at < now() - interval '5 seconds'))
-        AND NOT EXISTS (SELECT 1 FROM drawings d WHERE d.source_id=file_id AND d.deleted_at IS NOT NULL)
-      ORDER BY file_id LIMIT 1 FOR UPDATE SKIP LOCKED
+      SELECT f.file_id, d.owner_id, f.attempts = ? OR (f.attempts>0 AND d.replacement_for is not null) AS exhausted
+      FROM file_jobs f LEFT JOIN drawings d ON d.source_id=f.file_id
+      WHERE (f.state = 'pending' OR (f.state = 'processing' AND f.claimed_at < now() - interval '5 seconds'))
+        AND (f.retry_at IS NULL OR f.retry_at <= now()) AND d.deleted_at IS NULL
+      ORDER BY (d.owner_id <= coalesce((SELECT last_owner FROM worker_status WHERE id=1),0)),
+        d.owner_id, f.file_id LIMIT 1 FOR UPDATE OF f SKIP LOCKED
     )
     UPDATE file_jobs j SET
       state = 'processing',
       attempts = least(attempts + 1, ?), claimed_at = now()
     FROM candidate c WHERE j.file_id = c.file_id
-    RETURNING j.file_id, j.claimed_at::text AS token, c.exhausted, j.attempts
+    RETURNING j.file_id, j.claimed_at::text AS token, c.exhausted,c.owner_id, j.attempts
   `,
     [maxAttempts, maxAttempts]
   )
   const job = rows[0]
   if (!job) return false
+  await db.from('worker_status').where('id', 1).update({ last_owner: job.owner_id })
 
   await db.transaction(async (trx) => {
     const reservation = () =>
@@ -71,7 +81,10 @@ export async function runNextFile() {
         { err: error, fileId: job.file_id, attempt: job.attempts },
         'Génération des aperçus impossible'
       )
-      await reservation().update({ state: job.attempts === maxAttempts ? 'failed' : 'pending' })
+      await reservation().update({
+        retry_at: trx.raw("now()+interval '2 seconds' * attempts"),
+        state: job.attempts === maxAttempts ? 'failed' : 'pending',
+      })
       await finishReplacement(trx, job.file_id, false)
       return
     }

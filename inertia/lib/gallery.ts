@@ -34,6 +34,7 @@ export type Options = {
   labels: boolean
 }
 export type Settings = {
+  theme?: string
   visitor?: Options
   owner?: Options
   indexing?: boolean
@@ -45,6 +46,7 @@ export type Library = {
   drawings: Item[]
   groups: Item[]
   order: Record<string, string[]>
+  themes: { id: string; name: string; thumbnail: string }[]
   settings: Settings
   limit: number
   maxBytes: number

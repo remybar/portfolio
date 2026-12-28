@@ -1,3 +1,5 @@
+import { startUpload, consume, release } from '#services/storage'
+import { ownerId } from '#services/portfolio'
 import { check, identifier, metadata, serialize, covers, limit, Problem } from '#services/gallery'
 import { createHash } from 'node:crypto'
 import { mkdir, open, link, unlink, readdir, stat, type FileHandle } from 'node:fs/promises'
@@ -92,25 +94,32 @@ export async function uploadDrawing(request: IncomingMessage) {
     rows: [{ id }],
   } = await db.rawQuery("SELECT nextval('drawings_id_seq') AS id")
   const path = join(incoming, id)
-  const file = await open(path, 'wx', 0o600)
+  const ticket = await startUpload(key, Number(request.headers['content-length'] || maxBytes))
   let keepWitness = false
   try {
+    const file = await open(path, 'wx', 0o600)
     const data = await receive(request, file)
     const format = await imageFormat(path)
     const result = await db.transaction(async (trx) => {
       await trx.rawQuery('SELECT pg_advisory_xact_lock(?::bigint)', [id])
       await serialize(trx)
       if (key) {
-        const prior = await trx.from('drawings').where('request_id', key).first()
+        const prior = await trx
+          .from('drawings')
+          .where('owner_id', ownerId())
+          .where('request_id', key)
+          .first()
         if (prior) {
           check(prior.sha256 === data.sha256, 'Envoi déjà utilisé.', 409)
           return { status: 'created', id: prior.id }
         }
       }
+      await consume(trx, ticket, data.byte_size)
       if (target) {
         const drawing = await trx
           .from('drawings as d')
           .join('file_jobs as j', 'j.file_id', 'd.source_id')
+          .where('d.owner_id', ownerId())
           .where('d.id', target)
           .whereNull('d.deleted_at')
           .whereNull('d.replacement_for')
@@ -124,7 +133,11 @@ export async function uploadDrawing(request: IncomingMessage) {
         )
       }
       if (attributes.group_id) {
-        const group = await trx.from('collections').where('id', String(attributes.group_id)).first()
+        const group = await trx
+          .from('collections')
+          .where('owner_id', ownerId())
+          .where('id', String(attributes.group_id))
+          .first()
         check(group, 'Groupe introuvable.', 409)
         if (attributes.is_public && group.is_public)
           check(fields.confirmed === true, 'Publication à confirmer.', 409)
@@ -137,15 +150,20 @@ export async function uploadDrawing(request: IncomingMessage) {
           ...data,
           format,
           source_id: id,
+          owner_id: ownerId(),
           position: trx.raw('coalesce((select max(position) from drawings),0)+1'),
           request_id: key,
           ...(target ? { replacement_for: target } : attributes),
         })
-        .onConflict('sha256')
+        .onConflict(['owner_id', 'sha256'])
         .ignore()
         .returning('id')
       if (!inserted.length) {
-        const existing = await trx.from('drawings').where('sha256', data.sha256).firstOrFail()
+        const existing = await trx
+          .from('drawings')
+          .where('owner_id', ownerId())
+          .where('sha256', data.sha256)
+          .firstOrFail()
         if (raw && existing.replacement_for)
           throw new Problem(409, 'Cette image est en cours de remplacement.')
         return {
@@ -166,7 +184,8 @@ export async function uploadDrawing(request: IncomingMessage) {
     return result
   } finally {
     // Si l'issue du COMMIT est inconnue, laisser le worker arbitrer.
-    if (!keepWitness) await unlink(path)
+    if (!keepWitness) await unlink(path).catch(missingFile)
+    await release([ticket])
   }
 }
 

@@ -1,78 +1,96 @@
+import { Password } from '~/components/password'
 import { useEffect, useState } from 'react'
 import { api } from '~/lib/api'
 import { allTags, defaults, type Change, type Library, type Options } from '~/lib/gallery'
 import { Display, Tags } from './forms'
 
 export function Bulk({ ids, lib, act }: { ids: string[]; lib: Library; act: Change }) {
-  const [field, set] = useState('addTags')
-  const [tags, update] = useState<string[]>([])
+  const [addTags, add] = useState<string[]>([])
+  const [removeTags, remove] = useState<string[]>([])
+  const [group, setGroup] = useState('')
+  const [busy, setBusy] = useState(false)
+  const suggestions = allTags(lib.drawings.filter((d) => ids.includes(d.id)))
+  const unchanged = <option value="">Ne pas modifier</option>
   return (
     <form
       className="stack"
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault()
-        const value = new FormData(e.currentTarget).get('value')
-        if (field === 'trash' && !confirm('Mettre ' + ids.length + ' dessin(s) à la corbeille ?'))
-          return
-        void act(field === 'trash' ? 'trash' : 'edit', {
-          ids,
-          [field]: field.endsWith('Tags')
-            ? tags
-            : ['is_public', 'favorite'].includes(field)
-              ? value === 'yes'
-              : value,
-        })
+        const patch: Record<string, unknown> = {}
+        for (const [name, value] of new FormData(e.currentTarget)) {
+          if (!value || (name === 'group_id' && value === 'new')) continue
+          patch[name] = ['favorite', 'is_public'].includes(name)
+            ? value === 'yes'
+            : name === 'group_id' && value === 'none'
+              ? null
+              : value
+        }
+        if (addTags.length) patch.addTags = addTags
+        if (removeTags.length) patch.removeTags = removeTags
+        if (!Object.keys(patch)) return
+        setBusy(true)
+        try {
+          await act('edit', { ids, ...patch })
+        } finally {
+          setBusy(false)
+        }
       }}
     >
-      <h2>{ids.length} dessin(s)</h2>
-      <select aria-label="Action" value={field} onChange={(e) => set(e.target.value)}>
-        {Object.entries({
-          addTags: 'Ajouter des tags',
-          removeTags: 'Retirer des tags propres',
-          medium: 'Support',
-          drawn_on: 'Réalisation',
-          is_public: 'Visibilité',
-          favorite: 'Favori',
-          group_id: 'Déplacer',
-          newGroup: 'Nouveau groupe',
-          trash: 'Mettre à la corbeille',
-        }).map(([k, v]) => (
-          <option key={k} value={k}>
-            {v}
-          </option>
-        ))}
-      </select>
-      {field.endsWith('Tags') ? (
-        <Tags values={tags} set={update} suggestions={allTags([...lib.groups, ...lib.drawings])} />
-      ) : field === 'drawn_on' ? (
-        <input required type="date" name="value" />
-      ) : field === 'newGroup' ? (
-        <input name="value" placeholder="Titre du groupe" required />
-      ) : field === 'trash' ? null : (
-        <select key={field} name="value">
-          {field === 'group_id' ? (
-            <>
-              <option value="">Aucun groupe</option>
-              {lib.groups.map((g) => (
-                <option key={g.id} value={g.id}>
-                  {g.title}
-                </option>
-              ))}
-            </>
-          ) : field === 'medium' ? (
-            <>
-              <option value="paper">Papier</option>
-              <option value="digital">Numérique</option>
-            </>
-          ) : (
-            <>
-              <option value="no">{field === 'favorite' ? 'Retirer' : 'Privé'}</option>
-              <option value="yes">{field === 'favorite' ? 'Ajouter' : 'Public'}</option>
-            </>
-          )}
+      <h2>Modifier {ids.length} dessin(s)</h2>
+      <label>
+        Support
+        <select name="medium">
+          {unchanged}
+          <option value="paper">Papier</option>
+          <option value="digital">Numérique</option>
         </select>
-      )}
-      <button className="primary">Appliquer</button>
+      </label>
+      <label>
+        Date de réalisation
+        <input name="drawn_on" type="date" />
+      </label>
+      <small>Laisser la date vide pour conserver les dates actuelles.</small>
+      <label>
+        Visibilité
+        <select name="is_public">
+          {unchanged}
+          <option value="yes">Public</option>
+          <option value="no">Privé</option>
+        </select>
+      </label>
+      <label>
+        Favori
+        <select name="favorite">
+          {unchanged}
+          <option value="yes">Ajouter</option>
+          <option value="no">Retirer</option>
+        </select>
+      </label>
+      <label>
+        Groupe
+        <select name="group_id" value={group} onChange={(e) => setGroup(e.target.value)}>
+          {unchanged}
+          <option value="none">Aucun groupe</option>
+          <option value="new">Nouveau groupe</option>
+          {lib.groups.map((g) => (
+            <option key={g.id} value={g.id}>
+              {g.title}
+            </option>
+          ))}
+        </select>
+      </label>
+      {group === 'new' && <input name="newGroup" required placeholder="Titre du groupe" />}
+      <fieldset>
+        <legend>Ajouter des tags</legend>
+        <Tags values={addTags} set={add} suggestions={allTags([...lib.groups, ...lib.drawings])} />
+      </fieldset>
+      <fieldset>
+        <legend>Retirer des tags propres</legend>
+        <Tags values={removeTags} set={remove} suggestions={suggestions} />
+      </fieldset>
+      <button className="primary" disabled={busy}>
+        Appliquer aux {ids.length} dessins
+      </button>
     </form>
   )
 }
@@ -120,6 +138,7 @@ export function TagAdmin({ lib, act }: { lib: Library; act: Change }) {
   )
 }
 export function SettingsPanel({
+  preview,
   lib,
   act,
   options,
@@ -127,11 +146,12 @@ export function SettingsPanel({
 }: {
   lib: Library
   act: Change
+  preview: (id: string) => void
   options: Options
   open: (name: string) => void
 }) {
   const [values, set] = useState(lib.settings)
-  const [storage, save] = useState<{ originals: number; previews: number }>()
+  const [storage, save] = useState<{ originals: number; previews: number; available: number }>()
   const [message, tell] = useState('')
   useEffect(() => {
     api('/gestion/stockage')
@@ -145,6 +165,19 @@ export function SettingsPanel({
       <div className="row">
         <button onClick={() => open('tags')}>Tags</button>
         <button onClick={() => open('trash')}>Corbeille</button>
+      </div>
+      <h3>Apparence</h3>
+      <div className="theme-grid">
+        {lib.themes.map((t) => (
+          <button key={t.id} type="button" onClick={() => preview(t.id)}>
+            <img src={t.thumbnail} alt="" />
+            <strong>
+              {t.name}
+              {(values.theme || 'yoru') === t.id ? ' · Actif' : ''}
+            </strong>{' '}
+            Aperçu
+          </button>
+        ))}
       </div>
       <h3>Nouveaux dessins</h3>
       <select
@@ -185,6 +218,8 @@ export function SettingsPanel({
         <p>
           {mb(storage.originals + storage.previews)} utilisés · originaux {mb(storage.originals)} ·
           aperçus {mb(storage.previews)}
+          <br />
+          Espace global disponible · {mb(storage.available)}
         </p>
       )}
       <h3>Compte</h3>
@@ -207,24 +242,32 @@ export function SettingsPanel({
         >
           {i < 2 && (
             <>
-              <input
+              <Password
                 aria-label="Mot de passe actuel"
-                type="password"
+
                 autoComplete="current-password"
                 name="current"
                 required
                 placeholder="Mot de passe actuel"
               />
-              <input
-                name={kind}
-                type={kind}
-                minLength={i ? 10 : undefined}
-                autoComplete={i ? 'new-password' : 'email'}
-                placeholder={
-                  i ? 'Nouveau mot de passe (10 caractères minimum)' : 'Nouvelle adresse e-mail'
-                }
-                required
-              />
+              {i ? (
+                <Password
+                  name="password"
+                  minLength={10}
+                  required
+                  autoComplete="new-password"
+                  placeholder="Nouveau mot de passe (10 caractères minimum)"
+                />
+              ) : (
+                <input
+                  name={kind}
+                  type="email"
+
+                  autoComplete="email"
+                  placeholder="Nouvelle adresse e-mail"
+                  required
+                />
+              )}
             </>
           )}
           <button>

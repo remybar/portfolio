@@ -112,7 +112,10 @@ async function publicData() {
   const r = await fetch(url, { headers: { 'x-inertia': 'true', 'x-inertia-version': version } })
   return (await r.json()).props.initial
 }
+await action('settings', { theme: 'inconnu' }, 422)
+await action('settings', { theme: 'yoru' })
 const pub = await publicData()
+assert.equal(pub.settings.theme, 'yoru')
 assert.equal(pub.drawings.length, 12)
 assert.equal(pub.groups[0].cover, ids[3])
 assert(!JSON.stringify(pub).includes('secret'))
@@ -167,9 +170,24 @@ try {
   await page.setViewportSize({ width: 390, height: 844 })
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.goto(url + '/login')
+  const eye = page.getByRole('button', { name: 'Afficher le mot de passe' })
+  await eye.waitFor({ timeout: 3000 })
+  await eye.click()
+  assert.equal(await page.locator('[name=password]').getAttribute('type'), 'text')
+  await page.getByRole('button', { name: 'Masquer le mot de passe' }).click()
+  assert.equal(await page.locator('[name=password]').getAttribute('type'), 'password')
   await page.locator('[name=email]').fill(email)
   await page.locator('[name=password]').fill(password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
+  await page.getByRole('button', { name: 'Sélectionner les dessins du groupe' }).first().click()
+  await page.getByText('15 sélectionnés').first().waitFor()
+  await page.getByRole('button', { name: 'Voir la sélection' }).click()
+  await page.getByRole('button', { name: 'Modifier la sélection' }).click()
+  await page.locator('dialog select[name=medium]').selectOption('paper')
+  await page.getByRole('button', { name: 'Appliquer aux 15 dessins' }).click()
+  await page.locator('.selection').waitFor({ state: 'hidden' })
+  assert((await catalogue()).drawings.every((d) => d.medium === 'paper'))
+  await action('edit', { ids: [ids[14]], medium: 'digital' })
   await page.getByRole('button', { name: 'Ajouter', exact: true }).click()
   await page
     .locator('input[multiple]')
@@ -241,6 +259,19 @@ compose('exec', '-T', 'web', 'truncate', '-s', '1', '/data/private/originals/' +
 compose('start', 'worker')
 await until((l) => l.drawings.some((d) => d.id === item.id && !d.replacing && d.replacement_error))
 assert.equal((await guest(img)).status, 200)
+await action('edit', {
+  ids: ids.slice(0, 10),
+  medium: 'paper',
+  addTags: ['test-lot'],
+  removeTags: ['dragon'],
+})
+assert(
+  (await catalogue()).drawings
+    .filter((d) => ids.slice(0, 10).includes(d.id))
+    .every((d) => d.tags.includes('test-lot') && !d.tags.includes('dragon'))
+)
+await action('edit', { ids: [ids[0], '999999'], medium: 'digital' }, 409)
+assert.equal((await catalogue()).drawings.find((d) => d.id === ids[0]).medium, 'paper')
 console.log('P12 P15 P17 P18 échec isolé, sélection, fusion et ordre')
 const file = await png(32)
 await upload({ replace: item.id, confirmed: true }, file)
@@ -282,6 +313,26 @@ try {
   await page.locator('[name=password]').fill(password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.getByRole('button', { name: 'Grille', exact: true }).click()
+  await page.getByRole('button', { name: 'Réglages', exact: true }).click()
+  await page.locator('.theme-grid button').first().click()
+  await page.getByText(/Aperçu privé/).waitFor()
+  await page.getByRole('button', { name: 'Appliquer', exact: true }).click()
+  await page.locator('.selection').waitFor({ state: 'hidden' })
+  await page
+    .locator('.work')
+    .nth(0)
+    .click({ modifiers: ['Control'] })
+  await page
+    .locator('.work')
+    .nth(9)
+    .click({ modifiers: ['Shift'] })
+  await page.getByText('10 sélectionnés', { exact: true }).waitFor()
+  await page.getByPlaceholder('Rechercher').fill('zzzintrouvable')
+  await page.getByText(/dont 10 masqué/).waitFor()
+  await page.getByRole('button', { name: 'Voir la sélection' }).click()
+  assert.equal(await page.locator('.tile').count(), 10)
+  await page.getByRole('button', { name: 'Quitter la sélection' }).click()
+  await page.getByPlaceholder('Rechercher').fill('')
   await page.locator('.tile').nth(29).scrollIntoViewIfNeeded()
   const target = page.locator('.work').nth(41)
   await target.scrollIntoViewIfNeeded()
@@ -325,7 +376,12 @@ const renewed = session()
 await login(renewed, reset.password)
 const second = session()
 await login(second, reset.password)
-await renewed('/gestion/compte/password', { current: reset.password, password: '123456789' }, null, 422)
+await renewed(
+  '/gestion/compte/password',
+  { current: reset.password, password: '123456789' },
+  null,
+  422
+)
 await renewed('/gestion/compte/password', { current: reset.password, password })
 await renewed('/gestion')
 await second('/gestion', undefined, undefined, 302)

@@ -34,6 +34,8 @@ router
       .group(() => {
         router.get('/gestion', [Gallery, 'management'])
         router.get('/gestion/catalogue', [Gallery, 'data'])
+        router.post('/gestion/reservations', [Gallery, 'reserve'])
+        router.post('/gestion/reservations/liberer', [Gallery, 'release'])
         router.get('/gestion/stockage', [Gallery, 'storage'])
         router.get('/gestion/images/:id/:size/:key?', [Gallery, 'image']).as('privateImage')
         router.post('/gestion/actions/:action', [Gallery, 'mutate'])
@@ -43,4 +45,4 @@ router
       })
       .use(middleware.access('owner'))
   })
-  .use([middleware.session(), middleware.shield(), middleware.auth()])
+  .use([middleware.domain(), middleware.session(), middleware.shield(), middleware.auth()])

@@ -17,15 +17,10 @@ export default class Worker extends BaseCommand {
       await writeFile('/tmp/ready', '')
     }
 
-    const { default: env } = await import('#start/env')
+    const { notifyStorage } = await import('#services/storage')
     const { runNextFile } = await import('#services/file_queue')
     const { maintain, cleanup } = await import('#services/lifecycle')
     const { recoverUploads } = await import('#services/drawing_upload')
-    const concurrency = env.get('WORKER_CONCURRENCY')
-    if (!Number.isInteger(concurrency) || concurrency < 1 || concurrency > 8) {
-      throw new Error('WORKER_CONCURRENCY doit être un entier de 1 à 8')
-    }
-
     const stop = new AbortController()
     this.app.terminating(() => stop.abort())
 
@@ -51,13 +46,18 @@ export default class Worker extends BaseCommand {
             this.logger.error(String(error))
           }
         }, 60_000),
-        ...Array.from({ length: concurrency }, () =>
-          loop(async () => {
-            const worked = await runNextFile()
-            if (worked) await cleanup()
-            return worked
-          }, 500)
-        ),
+        loop(async () => {
+          try {
+            await notifyStorage()
+          } catch (error) {
+            this.logger.error(String(error))
+          }
+        }, 15000),
+        loop(async () => {
+          const worked = await runNextFile()
+          if (worked) await cleanup()
+          return worked
+        }, 500),
       ])
     } finally {
       stop.abort()

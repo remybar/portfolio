@@ -571,3 +571,90 @@ dialog .cross {
     gap: 0;
   }
 }
+.password-field {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.password-field input {
+  width: 100%;
+  padding-right: 3rem !important;
+}
+.password-field button {
+  position: absolute;
+  right: 1px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 44px;
+  width: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  color: var(--color-primary);
+  padding: 0 !important;
+}
+.shell button.choose {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  background: #111426e8;
+  border: 1px solid var(--line);
+  font-size: 1.55rem;
+  width: 44px;
+  padding: 0;
+}
+.shell .choose[aria-pressed='true'] {
+  color: #14131d;
+  background: var(--violet);
+}
+.tile:has(.choose) .badge {
+  top: 3.5rem;
+}
+@media (hover: hover) {
+  .tile:not(:hover, :focus-within) .choose:not(.selecting) {
+    opacity: 0;
+  }
+}
+.shell .work {
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.shell .selection {
+  position: fixed;
+  inset: auto 0 max(0.4rem, env(safe-area-inset-bottom));
+  margin: auto;
+  width: fit-content;
+  max-width: 96vw;
+  box-shadow: 0 6px 25px #0008;
+  justify-content: center;
+  z-index: 6;
+  border: 1px solid var(--line);
+}
+.shell:has(.selection) {
+  padding-bottom: 42vh;
+}
+@media (max-width: 600px) {
+  .shell .selection {
+    gap: 0.15rem;
+    font-size: 0.85rem;
+    padding: 0.3rem;
+  }
+  .shell .selection button {
+    padding: 0.35rem;
+  }
+}
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.8rem;
+}
+.theme-grid button {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  max-width: 230px;
+}
+.theme-grid img {
+  width: 100%;
+  border-radius: 0.5rem;
+}

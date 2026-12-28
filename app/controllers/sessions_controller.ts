@@ -1,4 +1,5 @@
-import { errors } from '@adonisjs/auth'
+import { ownerId } from '#services/portfolio'
+import hash from '@adonisjs/core/services/hash'
 import type { HttpContext } from '@adonisjs/core/http'
 import { errors as limiterErrors } from '@adonisjs/limiter'
 import limiter from '@adonisjs/limiter/services/main'
@@ -17,7 +18,7 @@ export default class SessionsController {
   }
 
   async store({ auth, session, request, response, inertia }: HttpContext) {
-    const key = `login:${request.ip()}`
+    const key = `login:${ownerId()}:${request.ip()}`
     try {
       await attempts.consume(key)
     } catch (error) {
@@ -31,15 +32,17 @@ export default class SessionsController {
 
     const [invalid, data] = await login.tryValidate(request.body())
     if (!invalid) {
-      try {
-        const owner = await Owner.verifyCredentials(data.email, data.password)
+      const owner = await Owner.find(ownerId())
+      if (
+        owner &&
+        (await hash.verify(owner.password, data.password)) &&
+        owner.email === data.email
+      ) {
         await attempts.delete(key)
         await auth.use('web').login(owner, data.remember)
         session.put('generation', owner.generation)
         session.put('remembered', !!data.remember)
         return response.redirect().withQs(false).toPath('/gestion')
-      } catch (error) {
-        if (!(error instanceof errors.E_INVALID_CREDENTIALS)) throw error
       }
     }
 

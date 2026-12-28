@@ -7,9 +7,9 @@ export async function discard(trx: Tx, file: string) {
   await trx.table('discarded_files').insert({ file_id: file }).onConflict('file_id').ignore()
   await trx.from('file_jobs').where('file_id', file).delete()
 }
-export async function purge(trx: Tx, ids?: string[]) {
+export async function purge(trx: Tx, ids?: string[], owner?: number) {
   const query = trx.from('drawings').whereNotNull('deleted_at')
-  if (ids) query.whereIn('id', ids)
+  if (ids) query.where('owner_id', owner!).whereIn('id', ids)
   else query.whereRaw(expired)
   const removed = await query.delete().returning('source_id')
   for (const record of removed) await discard(trx, record.source_id)

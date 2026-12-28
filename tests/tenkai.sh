@@ -7,7 +7,7 @@ seed=$(openssl rand -hex 32)
 stack() {
   local id="$1"
   shift
-  APP_KEY="$seed-$id" DB_PASSWORD="$seed-db-$id" APP_URL="https://$id.example.test" \
+  APP_KEY="$seed-$id" DB_PASSWORD="$seed-db-$id" APP_URL="http://127.0.0.1:3333" \
     docker compose --env-file .env.example -p "$prefix-$id" -f compose.yaml -f tests/tenkai.yaml "$@"
 }
 cleanup() {

@@ -227,6 +227,13 @@ export function useTransfers(refresh: () => Promise<void>) {
     const update = () => set({ ...b })
     update()
     try {
+      const pending = only
+        ? [only]
+        : b.entries.filter((e) => ['En attente', 'Interrompu'].includes(e.state))
+      if (!pending.length) return
+      await api('/gestion/reservations', {
+        files: pending.map((e) => ({ key: e.key, size: e.file.size })),
+      })
       if (b.group && !b.groupId) {
         const group = await api('/gestion/actions/create', { ...b.group, key: b.key })
         b.groupId = group.id
@@ -336,6 +343,10 @@ export function useTransfers(refresh: () => Promise<void>) {
           <button
             onClick={() => {
               if (waiting.length && !confirm('Abandonner les envois restants ?')) return
+              if (waiting.length)
+                void api('/gestion/reservations/liberer', {
+                  keys: waiting.map((e) => e.key),
+                }).catch(() => {})
               entries.forEach((e) => URL.revokeObjectURL(e.url))
               set(undefined)
             }}

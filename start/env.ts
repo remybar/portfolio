@@ -30,7 +30,7 @@ export default await Env.create(new URL('../', import.meta.url), {
   DB_DATABASE: Env.schema.string(),
 
   WORKER_TIMEOUT_SECONDS: Env.schema.number(),
-  WORKER_CONCURRENCY: Env.schema.number(),
+
   UPLOAD_MAX_BYTES: Env.schema.number.optional(),
   PRIVATE_STORAGE: Env.schema.string(),
 })

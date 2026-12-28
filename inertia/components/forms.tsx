@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useId, useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import {
   allTags,
@@ -49,6 +49,7 @@ export function Tags({
   set: (v: string[]) => void
   suggestions: string[]
 }) {
+  const suggestionsId = useId()
   const [draft, write] = useState('')
   function add(text: string) {
     const next = text
@@ -73,7 +74,7 @@ export function Tags({
       <input
         aria-label="Ajouter un tag"
         placeholder="Ajouter un tag"
-        list="suggestions"
+        list={suggestionsId}
         value={draft}
         onBlur={() => add(draft)}
         onKeyDown={(e) => {
@@ -84,7 +85,7 @@ export function Tags({
         }}
         onChange={(e) => write(e.target.value)}
       />
-      <datalist id="suggestions">
+      <datalist id={suggestionsId}>
         {suggestions.map((t) => (
           <option key={t}>{t}</option>
         ))}

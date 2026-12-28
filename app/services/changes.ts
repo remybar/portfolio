@@ -1,3 +1,5 @@
+import { ownerId } from '#services/portfolio'
+import { themes } from '#services/themes'
 import db from '@adonisjs/lucid/services/db'
 import {
   check,
@@ -15,9 +17,11 @@ import { purge } from '#services/lifecycle'
 type Input = Record<string, unknown>
 async function published(trx: Tx) {
   // Inclut la publication différée de fichiers dont les aperçus ne sont pas encore prêts.
-  const { rows } =
-    await trx.rawQuery(`select d.id,d.title from drawings d left join collections c on c.id=d.group_id
-    where d.deleted_at is null and d.replacement_for is null and d.is_public and (d.group_id is null or c.is_public) order by d.id`)
+  const { rows } = await trx.rawQuery(
+    `select d.id,d.title from drawings d left join collections c on c.id=d.group_id
+    where d.owner_id=? and d.deleted_at is null and d.replacement_for is null and d.is_public and (d.group_id is null or c.is_public) order by d.id`,
+    [ownerId()]
+  )
   return rows as { id: string; title: string | null }[]
 }
 function preferences(data: Input) {
@@ -27,6 +31,13 @@ function preferences(data: Input) {
       check(typeof data[key] === 'boolean')
       out[key] = data[key]
     }
+  }
+  if ('theme' in data) {
+    check(
+      themes.some((t) => t.id === data.theme),
+      'Thème inconnu.'
+    )
+    out.theme = data.theme
   }
   if (data.medium) {
     check(['paper', 'digital'].includes(String(data.medium)))
@@ -55,17 +66,21 @@ async function groupChange(trx: Tx, action: string, b: Input) {
     const values = metadata(b, true)
     check(values.title, 'Titre obligatoire.')
     if (b.key) {
-      const prior = await trx.from('collections').where('request_id', String(b.key)).first()
+      const prior = await trx
+        .from('collections')
+        .where('owner_id', ownerId())
+        .where('request_id', String(b.key))
+        .first()
       if (prior) return prior.id
     }
     const [row] = await trx
       .table('collections')
-      .insert({ ...values, request_id: b.key || null })
+      .insert({ ...values, owner_id: ownerId(), request_id: b.key || null })
       .returning('id')
     return row.id
   }
   const id = identifier(b.id)
-  const group = trx.from('collections').where('id', id)
+  const group = trx.from('collections').where('owner_id', ownerId()).where('id', id)
   check(await group.clone().first(), 'Groupe introuvable.', 404)
   const members = trx.from('drawings').where('group_id', id).whereNull('deleted_at')
   if (action === 'deleteGroup') {
@@ -116,7 +131,10 @@ async function tagChange(trx: Tx, b: Input) {
   const [to] = b.to ? tags([b.to]) : []
   check(from && from !== to, 'Tag invalide.')
   for (const table of ['drawings', 'collections']) {
-    const rows = await trx.from(table).whereRaw('? = ANY(tags)', [from])
+    const rows = await trx
+      .from(table)
+      .where('owner_id', ownerId())
+      .whereRaw('? = ANY(tags)', [from])
     for (const row of rows) {
       const next = row.tags.filter((t: string) => t !== from)
       if (to && !next.includes(to)) next.push(to)
@@ -132,6 +150,7 @@ async function edit(trx: Tx, action: string, b: Input) {
     const settings = preferences(b)
     await trx
       .from('owners')
+      .where('id', ownerId())
       .update({ settings: trx.raw('settings || ?::jsonb', [JSON.stringify(settings)]) })
     return
   }
@@ -140,10 +159,14 @@ async function edit(trx: Tx, action: string, b: Input) {
     return groupChange(trx, action, b)
   check(Array.isArray(b.ids) && b.ids.length)
   const ids = b.ids.map(identifier)
-  const rows = trx.from('drawings').whereIn('id', ids).whereNull('replacement_for')
+  const rows = trx
+    .from('drawings')
+    .where('owner_id', ownerId())
+    .whereIn('id', ids)
+    .whereNull('replacement_for')
   if (action === 'purge') {
     check(b.confirmed === true)
-    check((await purge(trx, ids)) === ids.length, 'Sélection modifiée.', 409)
+    check((await purge(trx, ids, ownerId())) === ids.length, 'Sélection modifiée.', 409)
     return
   }
   if (action === 'restore') rows.whereNotNull('deleted_at').whereRaw('NOT (' + expired + ')')
@@ -161,7 +184,7 @@ async function edit(trx: Tx, action: string, b: Input) {
         targets.map((d) => d.source_id)
       )
       .where('state', 'failed')
-      .update({ state: 'pending', attempts: 0, claimed_at: null })
+      .update({ state: 'pending', attempts: 0, retry_at: null, claimed_at: null })
   } else {
     check(action === 'edit' || action === 'restore')
     const patch: Input = action === 'restore' ? { deleted_at: null, is_public: false } : metadata(b)
@@ -170,7 +193,11 @@ async function edit(trx: Tx, action: string, b: Input) {
     }
     if (patch.group_id)
       check(
-        await trx.from('collections').where('id', String(patch.group_id)).first(),
+        await trx
+          .from('collections')
+          .where('owner_id', ownerId())
+          .where('id', String(patch.group_id))
+          .first(),
         'Groupe introuvable.',
         409
       )
@@ -179,7 +206,10 @@ async function edit(trx: Tx, action: string, b: Input) {
       if (action === 'restore' || ('group_id' in patch && patch.group_id !== d.group_id))
         values.position = trx.raw('(select coalesce(max(position),0)+1 from drawings)')
       if (b.addTags) values.tags = tags([...d.tags, ...tags(b.addTags)])
-      if (b.removeTags) values.tags = d.tags.filter((t: string) => !tags(b.removeTags).includes(t))
+      if (b.removeTags) {
+        const removed = tags(b.removeTags)
+        values.tags = ((values.tags ?? d.tags) as string[]).filter((t) => !removed.includes(t))
+      }
       await trx.from('drawings').where('id', d.id).update(values)
     }
   }

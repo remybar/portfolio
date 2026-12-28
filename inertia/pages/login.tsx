@@ -1,3 +1,4 @@
+import { Password } from '~/components/password'
 import { ArrowRight, MoonStar } from 'lucide-react'
 import { Card } from '~/components/ui/card'
 
@@ -27,8 +28,7 @@ export default function Login({ csrfToken, error }: { csrfToken: string; error?:
           </label>
           <label className="grid gap-2 font-medium">
             Mot de passe
-            <input
-              type="password"
+            <Password
               name="password"
               autoComplete="current-password"
               required
