@@ -6,7 +6,7 @@ La [préparation du déploiement](docs/v1/exploitation.md) décrit le stockage, 
 
 ## V1.1
 
-Lire le [plan, la recette et la procédure de migration](docs/v1.1/README.md) avant toute mise à jour. Pour modifier un lot, utiliser **Sélectionner**, Ctrl/Cmd + clic, Maj + clic ou un appui long. Dans **Modifier la sélection**, seuls les champs renseignés changent. **Réglages → Apparence** permet un aperçu privé du thème avant application à tout le portfolio. Yoru est fourni.
+Lire le [plan, la recette et la procédure de migration](docs/v1.1/README.md) avant toute mise à jour. Pour modifier un lot, utiliser **Sélectionner**, Ctrl/Cmd + clic, Maj + clic ou un appui long. Dans **Modifier la sélection**, seuls les champs renseignés changent. **Réglages → Apparence** permet un aperçu privé du thème avant application à tout le portfolio. Yoru reste le thème par défaut. Les autres thèmes sombres sont Kintsugi, Kazan, Shinrin, Denki et Ume. Les thèmes clairs sont Sumi, Sora, Matcha, Koma et Mikan. Chaque propriétaire peut revenir à Yoru avec **Aperçu → Appliquer**. Pour vérifier le sélecteur avec Chrome et des données fictives, lancer `bash tests/persistence.sh gallery`.
 
 Le domaine principal est celui de `APP_URL`. Après avoir installé le premier propriétaire et configuré Resend, ajouter un autre domaine HTTPS au proxy puis inviter son propriétaire avec la commande suivante. La répéter renouvelle une invitation en attente.
 

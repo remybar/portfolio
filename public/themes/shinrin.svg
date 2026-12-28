@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 144">
+<rect width="320" height="144" fill="#0C211F"/>
+<svg x="12" y="6" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11.2 7.3a4.9 4.9 0 1 0 9.8 0a4.9 4.9 0 1 0 -9.8 0" fill="#D4DE80" stroke="none" stroke-width="1"/><path d="M2 19L6.7 12H4.4L9.8 4.2L15.4 12H13L18 19Z" fill="#83E1B7" stroke="#0C211F" stroke-width="0.8"/><path d="M11 20L15.8 13.7H14.1L18 8.1L22.4 13.7H20.4L24 20Z" fill="#83E1B7" stroke="#0C211F" stroke-width="0.8"/><path d="M10 9V21M18.1 13V21" fill="none" stroke="#0C211F" stroke-width="0.85"/><path d="M3 21.3H22" fill="none" stroke="#83E1B7" stroke-width="0.8"/></svg>
+<text x="54" y="30" fill="#E0F6E9" font-family="system-ui" font-size="21" font-weight="bold">portfolio</text>
+<rect x="236" y="12" width="70" height="24" rx="24" fill="#83E1B7" stroke="#35584D"/>
+<path d="M265 24h12m-6 -6v12" stroke="#09251E" stroke-width="2"/>
+<g transform="translate(14 50)">
+<rect width="92" height="79" rx="17" fill="#14302B" stroke="#35584D"/>
+<circle cx="22" cy="24" r="11" fill="#D4DE80"/>
+<path d="M8 67L32 35L84 67Z" fill="#83E1B7" stroke="#35584D"/>
+</g>
+<g transform="translate(114 50)">
+<rect width="92" height="79" rx="17" fill="#22483B" stroke="#35584D"/>
+<circle cx="43" cy="24" r="11" fill="#83E1B7"/>
+<path d="M8 67L46 35L84 67Z" fill="#83E1B7" stroke="#35584D"/>
+</g>
+<g transform="translate(214 50)">
+<rect width="92" height="79" rx="17" fill="#14302B" stroke="#35584D"/>
+<circle cx="64" cy="24" r="11" fill="#D4DE80"/>
+<path d="M8 67L60 35L84 67Z" fill="#83E1B7" stroke="#35584D"/>
+</g>
+</svg>

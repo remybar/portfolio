@@ -169,18 +169,30 @@ export function SettingsPanel({
         <button onClick={() => open('trash')}>Corbeille</button>
       </div>
       <h3>Apparence</h3>
-      <div className="theme-grid">
-        {lib.themes.map((t) => (
-          <button key={t.id} type="button" onClick={() => preview(t.id)}>
-            <img src={t.thumbnail} alt="" />
-            <strong>
-              {t.name}
-              {(values.theme || 'yoru') === t.id ? ' · Actif' : ''}
-            </strong>{' '}
-            Aperçu
-          </button>
-        ))}
-      </div>
+      {(['dark', 'light'] as const).map((mode) => (
+        <section key={mode}>
+          <h4>{mode === 'dark' ? 'Sombres' : 'Clairs'}</h4>
+          <div className="theme-grid">
+            {lib.themes
+              .filter((t) => t.mode === mode)
+              .map((t) => {
+                const active = (values.theme || 'yoru') === t.id
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    aria-current={active}
+                    onClick={() => preview(t.id)}
+                  >
+                    <img src={t.thumbnail} alt="" width="320" height="144" />
+                    <strong>{t.name}</strong>
+                    <small>{active ? 'Actif · Aperçu' : 'Aperçu'}</small>
+                  </button>
+                )
+              })}
+          </div>
+        </section>
+      ))}
       <h3>Nouveaux dessins</h3>
       <select
         aria-label="Support initial"

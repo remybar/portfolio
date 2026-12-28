@@ -19,7 +19,9 @@ export default function Status({
   return (
     <main className="mx-auto max-w-xl px-5 py-12 sm:py-24">
       <header className="flex items-center gap-3 text-xl font-bold">
-        <MoonStar className="text-primary" /> portfolio
+        <MoonStar className="moon text-primary" />
+        <i className="pf-mark" aria-hidden="true" />
+        <span className="pf-wordmark">portfolio</span>
         {logoutToken ? (
           <form method="post" action="/logout" className="ml-auto">
             <input type="hidden" name="_csrf" value={logoutToken} />

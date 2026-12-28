@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="165" height="55" viewBox="0 0 165 55">
+<defs>
+<clipPath id="clip_1">
+<path transform="matrix(1,0,0,-1,0,55)" d="M0 0H165V55H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip_1)">
+<path transform="matrix(1,0,0,-1,0,55)" d="M30 0 61 55H62L31 0Z" fill="#4e2725" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M43 0 74 55H77L46 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M56 0 87 55H92L61 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M69 0 100 55H107L76 0Z" fill="#4e2725" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M82 0 113 55H114L83 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M95 0 126 55H129L98 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M108 0 139 55H144L113 0Z" fill="#4e2725" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M121 0 152 55H159L128 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M134 0 165 55H166L135 0Z" fill="#371f20" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M147 0 178 55H181L150 0Z" fill="#4e2725" fill-rule="evenodd"/>
+<path transform="matrix(1,0,0,-1,0,55)" d="M160 0 191 55H196L165 0Z" fill="#371f20" fill-rule="evenodd"/>
+</g>
+</svg>

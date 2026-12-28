@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" version="1.1" width="165" height="55" viewBox="0 0 165 55">
+<defs>
+<clipPath id="clip_1">
+<path transform="matrix(1,0,0,-1,0,55)" d="M0 0H165V55H0Z" clip-rule="evenodd"/>
+</clipPath>
+</defs>
+<g clip-path="url(#clip_1)">
+<path transform="matrix(1.958333,0,0,1.958333,7,25)" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#c9ddf4" d="M1 12H22C24.66667 9.333333 24.33333 7.333333 21 6 20.33333 2.666667 18.66667 2.333333 16 5 12-1 9-.333333 7 7 2.333333 5.666667 .333333 7.333333 1 12Z"/>
+<path transform="matrix(1.25,0,0,1.25,67,10)" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#c9ddf4" d="M1 12H22C24.66667 9.333333 24.33333 7.333333 21 6 20.33333 2.666667 18.66667 2.333333 16 5 12-1 9-.333333 7 7 2.333333 5.666667 .333333 7.333333 1 12Z"/>
+<path transform="matrix(2.458333,0,0,2.458333,100,25)" stroke-width=".75" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke="#c9ddf4" d="M1 12H22C24.66667 9.333333 24.33333 7.333333 21 6 20.33333 2.666667 18.66667 2.333333 16 5 12-1 9-.333333 7 7 2.333333 5.666667 .333333 7.333333 1 12Z"/>
+</g>
+</svg>

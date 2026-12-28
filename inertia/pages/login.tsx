@@ -6,7 +6,9 @@ export default function Login({ csrfToken, error }: { csrfToken: string; error?:
   return (
     <main className="mx-auto max-w-md px-5 py-12 sm:py-24">
       <a href="/" className="inline-flex min-h-11 items-center gap-3 text-xl font-bold">
-        <MoonStar className="text-primary" /> portfolio
+        <MoonStar className="moon text-primary" />
+        <i className="pf-mark" aria-hidden="true" />
+        <span className="pf-wordmark">portfolio</span>
       </a>
       <h1 className="mt-10 mb-6 text-3xl font-semibold">Connexion</h1>
       <Card className="border-border px-6">

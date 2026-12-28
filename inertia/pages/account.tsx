@@ -6,7 +6,10 @@ export default function Account({ kind }: { kind: string }) {
   const forgot = kind === 'oubli'
   return (
     <main className="yoru mx-auto max-w-md p-6">
-      <h1>portfolio</h1>
+      <h1 className="pf-wordmark">
+        <i className="pf-mark" aria-hidden="true" />
+        portfolio
+      </h1>
       <form
         className="stack"
         onSubmit={async (e) => {

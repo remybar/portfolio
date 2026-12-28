@@ -313,11 +313,81 @@ try {
   await page.locator('[name=password]').fill(password)
   await page.getByRole('button', { name: 'Se connecter' }).click()
   await page.getByRole('button', { name: 'Grille', exact: true }).click()
-  await page.getByRole('button', { name: 'Réglages', exact: true }).click()
-  await page.locator('.theme-grid button').first().click()
-  await page.getByText(/Aperçu privé/).waitFor()
-  await page.getByRole('button', { name: 'Appliquer', exact: true }).click()
-  await page.locator('.selection').waitFor({ state: 'hidden' })
+  const root = page.locator('html')
+  const settings = page.getByRole('button', { name: 'Réglages', exact: true })
+  await settings.click()
+  const cards = page.locator('.theme-grid button')
+  await cards.first().waitFor()
+  assert.equal(await cards.count(), 11)
+  await cards.locator('img').evaluateAll((images) => Promise.all(images.map((img) => img.decode())))
+  if (process.env.THEME_SHOTS) await page.screenshot({ path: 'tmp/picker.png' })
+  for (const name of [
+    'Kintsugi',
+    'Kazan',
+    'Shinrin',
+    'Denki',
+    'Ume',
+    'Sumi',
+    'Sora',
+    'Matcha',
+    'Koma',
+    'Mikan',
+  ]) {
+    await cards.filter({ hasText: name }).click()
+    await page.getByText(/Aperçu privé/).waitFor()
+    await page.waitForSelector('html[data-theme="' + name.toLowerCase() + '"]')
+    await page.evaluate(async () => {
+      await document.fonts.ready
+    })
+    assert.match(await page.locator('h1').evaluate((el) => getComputedStyle(el).fontFamily), /PF /)
+    for (const width of [1440, 768, 375]) {
+      await page.setViewportSize({ width, height: 820 })
+      assert(
+        await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+        name + ' ' + width
+      )
+      if (process.env.THEME_SHOTS && width !== 768)
+        await page.screenshot({ path: 'tmp/' + name + width + '.png' })
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    assert.equal((await publicData()).settings.theme, 'yoru')
+    if (name !== 'Mikan') {
+      await page.locator('.selection').getByText('Annuler').click()
+      await cards.first().waitFor()
+      assert.equal(await root.getAttribute('data-theme'), 'yoru')
+    }
+  }
+  const applyTheme = async () => {
+    await page.getByRole('button', { name: 'Appliquer', exact: true }).click()
+    await page.locator('.selection').waitFor({ state: 'hidden' })
+  }
+  await applyTheme()
+  await page.reload()
+  assert.equal(await root.getAttribute('data-theme'), 'mikan')
+  assert.equal((await publicData()).settings.theme, 'mikan')
+  const visitor = await desktop.newPage({ viewport: { width: 375, height: 812 } })
+  for (const path of ['/', '/login', '/compte/oubli']) {
+    await visitor.goto(url + path)
+    assert.equal(await visitor.locator('html').getAttribute('data-theme'), 'mikan')
+    assert.equal(await visitor.locator('.theme-grid').count(), 0)
+    assert.equal(await visitor.evaluate(() => getComputedStyle(document.body).colorScheme), 'light')
+  }
+  await visitor.close()
+  await page.locator('.work').first().click()
+  await page.locator('.detail .picture').click()
+  await page.locator('.viewer').waitFor()
+  assert.equal(
+    await page.locator('.surface').evaluate((el) => getComputedStyle(el).backgroundColor),
+    'rgb(255, 241, 223)'
+  )
+  await page.getByRole('button', { name: 'Quitter le plein écran' }).click()
+  await page.getByRole('button', { name: 'Fermer', exact: true }).click()
+  await settings.click()
+  await cards.filter({ hasText: 'Yoru' }).click()
+  await applyTheme()
+  assert.equal(await root.getAttribute('data-theme'), 'yoru')
+  assert.equal((await publicData()).settings.theme, 'yoru')
+  console.log('Thèmes, aperçu privé, persistance et retour à Yoru')
   await page
     .locator('.work')
     .nth(0)

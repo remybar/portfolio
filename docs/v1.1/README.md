@@ -109,7 +109,13 @@ Le worker contrôle les seuils toutes les 15 secondes si ADMIN_EMAIL est défini
 
 ## Ajouter une identité graphique
 
-Déclarer un identifiant stable, un nom et une miniature dans `app/services/themes.ts`. Livrer la miniature dans `public/themes/`, versionner les polices et illustrations avec leurs licences et importer les styles depuis `inertia/app.css`. Cibler `html[data-theme="identifiant"]`, y compris les dialogues et les pages de compte. Les thèmes partagent les mêmes composants et parcours. Chaque identité définit son contraste. Aucun commutateur clair/sombre ni installation à la volée. Vérifier sur laptop et mobile la lisibilité, le focus, les fiches, le plein écran et le retour à Yoru. Le sélecteur reflète le registre au prochain build.
+Déclarer un identifiant stable, un nom et un mode (`dark` ou `light`) dans `app/services/themes.ts`. Livrer la miniature au format 320 × 144 dans `public/themes/<identifiant>.svg`. Placer les licences des polices dans `public/themes/`, les fichiers de polices, emblèmes et motifs dans `inertia/themes/` et les variables dans `inertia/themes/themes.css`. Cibler `html[data-theme="identifiant"]`, y compris les dialogues et les pages de compte. Les thèmes partagent les mêmes composants et parcours. Chaque identité définit son contraste. Aucun commutateur clair/sombre ni installation à la volée. Vérifier sur laptop et mobile la lisibilité, le focus, les fiches, le plein écran et le retour à Yoru. Le sélecteur reflète le registre au prochain build.
+
+### Adaptation des maquettes Portfolio-themes
+
+Le bandeau comparatif du PDF devient une grille de miniatures dans **Réglages → Apparence**. Les dessins gardent leurs dimensions et leurs commandes habituelles. Le nombre de résultats et le tri restent à côté du titre. Le réglage de taille reste dans **Affichage**. Le motif central apparaît au-delà de 1 280 px. Sur téléphone et en vue publique, l’emblème rejoint le nom du portfolio. Les titres utilisent les polices du kit avec des ornements simplifiés selon la place disponible.
+
+Pour obtenir les captures des aperçus sur laptop et mobile ainsi que celle du sélecteur dans `tmp/`, lancer `THEME_SHOTS=1 bash tests/persistence.sh gallery` avec Chrome et Docker. Les dessins de test sont des aplats de couleur.
 
 ## Recette reproductible
 

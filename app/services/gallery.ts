@@ -1,4 +1,4 @@
-import { themes } from '#services/themes'
+import { themeFor, themes } from '#services/themes'
 import { ownerId } from '#services/portfolio'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
@@ -157,6 +157,7 @@ function orders(items: RecordItem[]) {
 }
 export async function catalogue(owner: boolean) {
   const settings = await preferences()
+  const theme = themeFor(settings.theme).id
   const snapshot = await db.transaction(async (trx) => {
     await trx.rawQuery('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
     const drawings = await trx.rawQuery(
@@ -206,7 +207,7 @@ export async function catalogue(owner: boolean) {
   return {
     ...snapshot,
     order,
-    settings: owner ? settings : { visitor: settings.visitor, theme: settings.theme || 'yoru' },
+    settings: owner ? { ...settings, theme } : { visitor: settings.visitor, theme },
     ...(owner ? { limit, maxBytes, themes } : {}),
   }
 }

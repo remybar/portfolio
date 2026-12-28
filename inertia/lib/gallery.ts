@@ -46,7 +46,7 @@ export type Library = {
   drawings: Item[]
   groups: Item[]
   order: Record<string, string[]>
-  themes: { id: string; name: string; thumbnail: string }[]
+  themes: { id: string; name: string; thumbnail: string; mode: 'light' | 'dark' }[]
   settings: Settings
   limit: number
   maxBytes: number

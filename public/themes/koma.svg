@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 144">
+<rect width="320" height="144" fill="#FFFEFA"/>
+<svg x="12" y="6" xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 1.5H24L21 22.5H0Z" fill="#141414" stroke="none" stroke-width="1"/><path d="M12 3H20L14.2 10H20L5 21L10.3 13H5Z" fill="#FFDA24" stroke="none" stroke-width="1"/><path d="M3.5 5H8M3.2 7.5H6" fill="none" stroke="#FFFEFA" stroke-width="1.1"/></svg>
+<text x="54" y="30" fill="#141414" font-family="system-ui" font-size="21" font-weight="bold">portfolio</text>
+<rect x="236" y="12" width="70" height="24" rx="0" fill="#FFDA24" stroke="#242424"/>
+<path d="M265 24h12m-6 -6v12" stroke="#161613" stroke-width="2"/>
+<g transform="translate(14 50)">
+<rect width="92" height="79" rx="0" fill="#FFE351" stroke="#242424"/>
+<circle cx="22" cy="24" r="11" fill="#151515"/>
+<path d="M8 67L32 35L84 67Z" fill="#FFDA24" stroke="#242424"/>
+</g>
+<g transform="translate(114 50)">
+<rect width="92" height="79" rx="0" fill="#FFE97C" stroke="#242424"/>
+<circle cx="43" cy="24" r="11" fill="#141414"/>
+<path d="M8 67L46 35L84 67Z" fill="#FFDA24" stroke="#242424"/>
+</g>
+<g transform="translate(214 50)">
+<rect width="92" height="79" rx="0" fill="#FFE351" stroke="#242424"/>
+<circle cx="64" cy="24" r="11" fill="#151515"/>
+<path d="M8 67L60 35L84 67Z" fill="#FFDA24" stroke="#242424"/>
+</g>
+</svg>

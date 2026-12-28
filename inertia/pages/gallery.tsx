@@ -271,8 +271,8 @@ export default function Gallery({
   async function act(action: string, data: object) {
     try {
       await api('/gestion/actions/' + action, data)
-      if (action === 'settings') setPreview('')
       await refresh()
+      if (action === 'settings') setPreview('')
       open('')
       select(null)
       if (action === 'deleteGroup') home()
@@ -415,7 +415,11 @@ export default function Gallery({
               act(i.medium ? 'edit' : 'group', { id: i.id, ids: [i.id], favorite: !i.favorite })
             }
           >
-            <Heart size={20} fill={i.favorite ? 'currentColor' : 'none'} />
+            <Heart
+              className={i.favorite ? 'pf-favorite' : ''}
+              size={20}
+              fill={i.favorite ? 'currentColor' : 'none'}
+            />
           </button>
         )}
       </article>
@@ -458,7 +462,7 @@ export default function Gallery({
       }}
     >
       {owner && preview && (
-        <div className="row selection">
+        <div className="row selection theme-preview">
           Aperçu privé · {lib.themes.find((t) => t.id === theme)?.name}
           <button
             onClick={() => {
@@ -483,7 +487,8 @@ export default function Gallery({
               fold(!collapsed)
             }}
           >
-            <MoonStar />
+            <MoonStar className="moon" />
+            <i className="pf-mark" aria-hidden="true" />
           </button>
           {nav.map(([id, label, Icon]) => (
             <button
@@ -522,7 +527,8 @@ export default function Gallery({
       )}
       <main>
         <header>
-          <button className="brand" onClick={() => home()}>
+          <button className="brand pf-wordmark" onClick={() => home()}>
+            <i className="pf-mark" aria-hidden="true" />
             portfolio
           </button>
           <label className="search">
@@ -573,7 +579,7 @@ export default function Gallery({
                 <ListChecks />
                 <span>{selected ? 'Annuler' : 'Sélectionner'}</span>
               </button>
-              <button className="primary" onClick={() => add()}>
+              <button className="primary pf-add" onClick={() => add()}>
                 <Plus />
                 Ajouter
               </button>
@@ -617,7 +623,7 @@ export default function Gallery({
               <ArrowLeft />
             </button>
           )}
-          <h1>
+          <h1 className="pf-heading">
             {group?.title ||
               (trash
                 ? 'Corbeille'
@@ -637,6 +643,7 @@ export default function Gallery({
             </button>
           )}
           <Sort options={options} set={prefs} />
+          <i className="pf-ornament" aria-hidden="true" />
           <div className="row layouts">
             {[LayoutGrid, Columns3, GalleryHorizontal, CalendarDays].map((Icon, i) => {
               const name = ['grid', 'mosaic', 'carousel', 'timeline'][i]

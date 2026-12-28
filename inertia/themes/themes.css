@@ -1,0 +1,734 @@
+@font-face {
+  font-family: 'PF Barlow Condensed';
+  src: url('./fonts/BarlowCondensed_700Bold_Italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Caveat';
+  src: url('./fonts/Caveat_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF DM Sans';
+  src: url('./fonts/DMSans_400Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF DM Sans';
+  src: url('./fonts/DMSans_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Fraunces';
+  src: url('./fonts/Fraunces_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Fraunces';
+  src: url('./fonts/Fraunces_700Bold_Italic.ttf') format('truetype');
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Space Grotesk';
+  src: url('./fonts/SpaceGrotesk_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Jost';
+  src: url('./fonts/Jost_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Lora';
+  src: url('./fonts/Lora_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF DM Mono';
+  src: url('./fonts/DMMono_400Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Nunito';
+  src: url('./fonts/Nunito_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Oswald';
+  src: url('./fonts/Oswald_700Bold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'PF Playfair Display';
+  src: url('./fonts/PlayfairDisplay_400Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root[data-theme='kintsugi'] {
+  color-scheme: dark;
+  --background: #161511;
+  --foreground: #f9f1df;
+  --card: #24221d;
+  --card-foreground: #f9f1df;
+  --popover: #161511;
+  --popover-foreground: #f9f1df;
+  --primary: #eac171;
+  --primary-foreground: #241b0a;
+  --secondary: #39301f;
+  --secondary-foreground: #f9f1df;
+  --muted: #24221d;
+  --muted-foreground: #c1b6a1;
+  --accent: #39301f;
+  --accent-foreground: #eac171;
+  --border: #534b3c;
+  --input: #9d988c;
+  --ring: #eac171;
+  --sidebar: #24221d;
+  --sidebar-foreground: #f9f1df;
+  --sidebar-primary: #eac171;
+  --sidebar-primary-foreground: #241b0a;
+  --sidebar-accent: #39301f;
+  --sidebar-accent-foreground: #eac171;
+  --sidebar-border: #534b3c;
+  --sidebar-ring: #eac171;
+  --pf-favorite: #e4a663;
+  --pf-heading: 'PF Playfair Display', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 400;
+  --pf-size: 2.4375rem;
+  --pf-tracking: -0.032em;
+  --pf-case: none;
+  --pf-radius: 3px;
+  --pf-button-radius: 4px;
+  --pf-stroke: 1.5;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/kintsugi.svg');
+  --pf-pattern: url('./motifs/kintsugi.svg');
+}
+
+:root[data-theme='kazan'] {
+  color-scheme: dark;
+  --background: #191519;
+  --foreground: #fff5e9;
+  --card: #2a1d20;
+  --card-foreground: #fff5e9;
+  --popover: #191519;
+  --popover-foreground: #fff5e9;
+  --primary: #ff654c;
+  --primary-foreground: #220b09;
+  --secondary: #492522;
+  --secondary-foreground: #fff5e9;
+  --muted: #2a1d20;
+  --muted-foreground: #d3bab6;
+  --accent: #492522;
+  --accent-foreground: #ff654c;
+  --border: #5c3c40;
+  --input: #a39893;
+  --ring: #ff654c;
+  --sidebar: #2a1d20;
+  --sidebar-foreground: #fff5e9;
+  --sidebar-primary: #ff654c;
+  --sidebar-primary-foreground: #220b09;
+  --sidebar-accent: #492522;
+  --sidebar-accent-foreground: #ff654c;
+  --sidebar-border: #5c3c40;
+  --sidebar-ring: #ff654c;
+  --pf-favorite: #ffb45d;
+  --pf-heading: 'PF Barlow Condensed', 'PF DM Sans', sans-serif;
+  --pf-style: italic;
+  --pf-weight: 700;
+  --pf-size: 2.8125rem;
+  --pf-tracking: -0.015em;
+  --pf-case: uppercase;
+  --pf-radius: 2px;
+  --pf-button-radius: 2px;
+  --pf-stroke: 2.4;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/kazan.svg');
+  --pf-pattern: url('./motifs/kazan.svg');
+}
+
+:root[data-theme='shinrin'] {
+  color-scheme: dark;
+  --background: #0c211f;
+  --foreground: #e0f6e9;
+  --card: #14302b;
+  --card-foreground: #e0f6e9;
+  --popover: #0c211f;
+  --popover-foreground: #e0f6e9;
+  --primary: #83e1b7;
+  --primary-foreground: #09251e;
+  --secondary: #22483b;
+  --secondary-foreground: #e0f6e9;
+  --muted: #14302b;
+  --muted-foreground: #abcabe;
+  --accent: #22483b;
+  --accent-foreground: #83e1b7;
+  --border: #35584d;
+  --input: #88a197;
+  --ring: #83e1b7;
+  --sidebar: #14302b;
+  --sidebar-foreground: #e0f6e9;
+  --sidebar-primary: #83e1b7;
+  --sidebar-primary-foreground: #09251e;
+  --sidebar-accent: #22483b;
+  --sidebar-accent-foreground: #83e1b7;
+  --sidebar-border: #35584d;
+  --sidebar-ring: #83e1b7;
+  --pf-favorite: #d4de80;
+  --pf-heading: 'PF Nunito', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.3125rem;
+  --pf-tracking: -0.04em;
+  --pf-case: none;
+  --pf-radius: 17px;
+  --pf-button-radius: 24px;
+  --pf-stroke: 1.8;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/shinrin.svg');
+  --pf-pattern: url('./motifs/shinrin.svg');
+}
+
+:root[data-theme='denki'] {
+  color-scheme: dark;
+  --background: #09142c;
+  --foreground: #e7f6ff;
+  --card: #102348;
+  --card-foreground: #e7f6ff;
+  --popover: #09142c;
+  --popover-foreground: #e7f6ff;
+  --primary: #53edff;
+  --primary-foreground: #061932;
+  --secondary: #123858;
+  --secondary-foreground: #e7f6ff;
+  --muted: #102348;
+  --muted-foreground: #a3bfeb;
+  --accent: #123858;
+  --accent-foreground: #53edff;
+  --border: #2c507f;
+  --input: #8b9bb0;
+  --ring: #53edff;
+  --sidebar: #102348;
+  --sidebar-foreground: #e7f6ff;
+  --sidebar-primary: #53edff;
+  --sidebar-primary-foreground: #061932;
+  --sidebar-accent: #123858;
+  --sidebar-accent-foreground: #53edff;
+  --sidebar-border: #2c507f;
+  --sidebar-ring: #53edff;
+  --pf-favorite: #ff7ac9;
+  --pf-heading: 'PF DM Mono', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 400;
+  --pf-size: 1.9375rem;
+  --pf-tracking: 0.005em;
+  --pf-case: uppercase;
+  --pf-radius: 0px;
+  --pf-button-radius: 0px;
+  --pf-stroke: 2;
+  --pf-frame: 1px;
+  --pf-logo: url('./logos/denki.svg');
+  --pf-pattern: url('./motifs/denki.svg');
+}
+
+:root[data-theme='ume'] {
+  color-scheme: dark;
+  --background: #291627;
+  --foreground: #ffe8ef;
+  --card: #402139;
+  --card-foreground: #ffe8ef;
+  --popover: #291627;
+  --popover-foreground: #ffe8ef;
+  --primary: #f9a5c8;
+  --primary-foreground: #3d0c2a;
+  --secondary: #582b47;
+  --secondary-foreground: #ffe8ef;
+  --muted: #402139;
+  --muted-foreground: #dcb9d0;
+  --accent: #582b47;
+  --accent-foreground: #f9a5c8;
+  --border: #69405f;
+  --input: #ad92a1;
+  --ring: #f9a5c8;
+  --sidebar: #402139;
+  --sidebar-foreground: #ffe8ef;
+  --sidebar-primary: #f9a5c8;
+  --sidebar-primary-foreground: #3d0c2a;
+  --sidebar-accent: #582b47;
+  --sidebar-accent-foreground: #f9a5c8;
+  --sidebar-border: #69405f;
+  --sidebar-ring: #f9a5c8;
+  --pf-favorite: #f5c592;
+  --pf-heading: 'PF Fraunces', 'PF DM Sans', sans-serif;
+  --pf-style: italic;
+  --pf-weight: 700;
+  --pf-size: 2.3125rem;
+  --pf-tracking: -0.03em;
+  --pf-case: none;
+  --pf-radius: 15px;
+  --pf-button-radius: 24px;
+  --pf-stroke: 1.7;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/ume.svg');
+  --pf-pattern: url('./motifs/ume.svg');
+}
+
+:root[data-theme='sumi'] {
+  color-scheme: light;
+  --background: #fcfaf4;
+  --foreground: #241f1d;
+  --card: #f3eee4;
+  --card-foreground: #241f1d;
+  --popover: #fcfaf4;
+  --popover-foreground: #241f1d;
+  --primary: #ba3828;
+  --primary-foreground: #ffffff;
+  --secondary: #f8e6de;
+  --secondary-foreground: #241f1d;
+  --muted: #f3eee4;
+  --muted-foreground: #6d625b;
+  --accent: #f8e6de;
+  --accent-foreground: #ba3828;
+  --border: #d9cdbe;
+  --input: #7d7873;
+  --ring: #ba3828;
+  --sidebar: #f3eee4;
+  --sidebar-foreground: #241f1d;
+  --sidebar-primary: #ba3828;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f8e6de;
+  --sidebar-accent-foreground: #ba3828;
+  --sidebar-border: #d9cdbe;
+  --sidebar-ring: #ba3828;
+  --pf-favorite: #984122;
+  --pf-heading: 'PF Lora', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.25rem;
+  --pf-tracking: -0.035em;
+  --pf-case: none;
+  --pf-radius: 7px;
+  --pf-button-radius: 22px;
+  --pf-stroke: 1.6;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/sumi.svg');
+  --pf-pattern: url('./motifs/sumi.svg');
+}
+
+:root[data-theme='sora'] {
+  color-scheme: light;
+  --background: #eff8ff;
+  --foreground: #12325a;
+  --card: #ddecfc;
+  --card-foreground: #12325a;
+  --popover: #eff8ff;
+  --popover-foreground: #12325a;
+  --primary: #1c60c3;
+  --primary-foreground: #ffffff;
+  --secondary: #d6e8ff;
+  --secondary-foreground: #12325a;
+  --muted: #ddecfc;
+  --muted-foreground: #456184;
+  --accent: #d6e8ff;
+  --accent-foreground: #1c60c3;
+  --border: #b1cce5;
+  --input: #6982a0;
+  --ring: #1c60c3;
+  --sidebar: #ddecfc;
+  --sidebar-foreground: #12325a;
+  --sidebar-primary: #1c60c3;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #d6e8ff;
+  --sidebar-accent-foreground: #1c60c3;
+  --sidebar-border: #b1cce5;
+  --sidebar-ring: #1c60c3;
+  --pf-favorite: #096a87;
+  --pf-heading: 'PF Jost', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.375rem;
+  --pf-tracking: -0.033em;
+  --pf-case: none;
+  --pf-radius: 12px;
+  --pf-button-radius: 12px;
+  --pf-stroke: 1.8;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/sora.svg');
+  --pf-pattern: url('./motifs/sora.svg');
+}
+
+:root[data-theme='matcha'] {
+  color-scheme: light;
+  --background: #f4f5e9;
+  --foreground: #253b26;
+  --card: #e5ead6;
+  --card-foreground: #253b26;
+  --popover: #f4f5e9;
+  --popover-foreground: #253b26;
+  --primary: #3b6639;
+  --primary-foreground: #ffffff;
+  --secondary: #dce8ca;
+  --secondary-foreground: #253b26;
+  --muted: #e5ead6;
+  --muted-foreground: #56634b;
+  --accent: #dce8ca;
+  --accent-foreground: #3b6639;
+  --border: #bec7aa;
+  --input: #788672;
+  --ring: #3b6639;
+  --sidebar: #e5ead6;
+  --sidebar-foreground: #253b26;
+  --sidebar-primary: #3b6639;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dce8ca;
+  --sidebar-accent-foreground: #3b6639;
+  --sidebar-border: #bec7aa;
+  --sidebar-ring: #3b6639;
+  --pf-favorite: #a45123;
+  --pf-heading: 'PF Caveat', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.8125rem;
+  --pf-tracking: -0.015em;
+  --pf-case: none;
+  --pf-radius: 8px;
+  --pf-button-radius: 8px;
+  --pf-stroke: 1.7;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/matcha.svg');
+  --pf-pattern: url('./motifs/matcha.svg');
+}
+
+:root[data-theme='koma'] {
+  color-scheme: light;
+  --background: #fffefa;
+  --foreground: #141414;
+  --card: #ffe351;
+  --card-foreground: #141414;
+  --popover: #fffefa;
+  --popover-foreground: #141414;
+  --primary: #ffda24;
+  --primary-foreground: #161613;
+  --secondary: #ffe97c;
+  --secondary-foreground: #141414;
+  --muted: #ffe351;
+  --muted-foreground: #535353;
+  --accent: #ffe97c;
+  --accent-foreground: #141414;
+  --border: #242424;
+  --input: #796d2e;
+  --ring: #141414;
+  --sidebar: #ffe351;
+  --sidebar-foreground: #141414;
+  --sidebar-primary: #ffda24;
+  --sidebar-primary-foreground: #161613;
+  --sidebar-accent: #ffe97c;
+  --sidebar-accent-foreground: #141414;
+  --sidebar-border: #242424;
+  --sidebar-ring: #141414;
+  --pf-favorite: #151515;
+  --pf-heading: 'PF Oswald', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.3125rem;
+  --pf-tracking: -0.03em;
+  --pf-case: uppercase;
+  --pf-radius: 0px;
+  --pf-button-radius: 0px;
+  --pf-stroke: 2.5;
+  --pf-frame: 3px;
+  --pf-logo: url('./logos/koma.svg');
+  --pf-pattern: url('./motifs/koma.svg');
+}
+
+:root[data-theme='mikan'] {
+  color-scheme: light;
+  --background: #fff1df;
+  --foreground: #532715;
+  --card: #ffe1be;
+  --card-foreground: #532715;
+  --popover: #fff1df;
+  --popover-foreground: #532715;
+  --primary: #ab3d09;
+  --primary-foreground: #fffaf4;
+  --secondary: #ffdbb4;
+  --secondary-foreground: #532715;
+  --muted: #ffe1be;
+  --muted-foreground: #805639;
+  --accent: #ffdbb4;
+  --accent-foreground: #ab3d09;
+  --border: #d79f74;
+  --input: #9d775e;
+  --ring: #ab3d09;
+  --sidebar: #ffe1be;
+  --sidebar-foreground: #532715;
+  --sidebar-primary: #ab3d09;
+  --sidebar-primary-foreground: #fffaf4;
+  --sidebar-accent: #ffdbb4;
+  --sidebar-accent-foreground: #ab3d09;
+  --sidebar-border: #d79f74;
+  --sidebar-ring: #ab3d09;
+  --pf-favorite: #296350;
+  --pf-heading: 'PF Fraunces', 'PF DM Sans', sans-serif;
+  --pf-style: normal;
+  --pf-weight: 700;
+  --pf-size: 2.3125rem;
+  --pf-tracking: -0.045em;
+  --pf-case: none;
+  --pf-radius: 19px;
+  --pf-button-radius: 24px;
+  --pf-stroke: 2.1;
+  --pf-frame: 0px;
+  --pf-logo: url('./logos/mikan.svg');
+  --pf-pattern: url('./motifs/mikan.svg');
+}
+
+html[data-theme='yoru'] :is(.pf-mark, .pf-ornament) {
+  display: none;
+}
+
+html[data-theme]:not([data-theme='yoru']) {
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-border: var(--border);
+  --color-primary: var(--ring);
+  --interface: 'PF DM Sans', sans-serif;
+  --primary-hover: color-mix(in srgb, var(--primary), var(--foreground) 10%);
+  & .moon {
+    display: none;
+  }
+  & .bg-primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  & :is(.text-rose-300, .text-amber-300, .text-emerald-300) {
+    color: var(--ring);
+  }
+  & :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  & svg.lucide {
+    stroke-width: var(--pf-stroke);
+  }
+  & :is(h1, h2, h3) {
+    font-family: var(--pf-heading);
+    font-weight: var(--pf-weight);
+    font-style: var(--pf-style);
+    letter-spacing: var(--pf-tracking);
+    text-transform: var(--pf-case);
+  }
+  & .compact aside > button:first-child {
+    justify-content: center;
+    padding-inline: 0;
+  }
+  & .private .brand .pf-mark {
+    display: none;
+  }
+  & .pf-mark {
+    flex: none;
+  }
+  & h1.pf-wordmark {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+  }
+  & .badge {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  & .brand {
+    justify-content: start;
+  }
+  & .art {
+    box-shadow: 0 0 0 var(--pf-frame) var(--ring);
+  }
+  & .shell aside .active {
+    color: var(--accent-foreground);
+  }
+}
+html[data-theme]:not([data-theme='yoru']) .pf-wordmark {
+  font:
+    700 1.8rem/1.1 'PF Space Grotesk',
+    sans-serif;
+  text-transform: none;
+  letter-spacing: -0.035em;
+}
+html[data-theme]:not([data-theme='yoru']) .pf-heading {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  font-family: var(--pf-heading);
+  font-style: var(--pf-style);
+  font-weight: var(--pf-weight);
+  font-size: clamp(1.6rem, 5vw, var(--pf-size));
+  line-height: 1.2;
+  letter-spacing: var(--pf-tracking);
+  text-transform: var(--pf-case);
+  color: var(--foreground);
+}
+html[data-theme]:not([data-theme='yoru']) .pf-add:hover {
+  background: var(--primary-hover);
+}
+html[data-theme]:not([data-theme='yoru']) .pf-mark {
+  display: inline-block;
+  width: 2.2rem;
+  height: 2.2rem;
+  background: var(--pf-logo) center/contain no-repeat;
+}
+html[data-theme]:not([data-theme='yoru']) .pf-ornament {
+  display: inline-block;
+  flex: 1;
+  max-width: 10.3125rem;
+  height: 3.4375rem;
+  margin-left: auto;
+  background: var(--pf-pattern) center/contain no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 1280px) {
+  html[data-theme]:not([data-theme='yoru']) .pf-ornament {
+    display: none;
+  }
+}
+html[data-theme]:not([data-theme='yoru']) .pf-add {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-radius: var(--pf-button-radius);
+  text-transform: var(--pf-case);
+  font-weight: 700;
+}
+html[data-theme]:not([data-theme='yoru']) .pf-add:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 4px;
+}
+html[data-theme]:not([data-theme='yoru']) .pf-favorite {
+  color: var(--pf-favorite);
+}
+:root[data-theme='kazan'] .pf-heading::before {
+  content: '';
+  display: inline-block;
+  width: 0.56em;
+  height: 0.66em;
+  background: linear-gradient(
+    90deg,
+    var(--primary) 0% 19%,
+    transparent 19% 40%,
+    var(--primary) 40% 59%,
+    transparent 59% 80%,
+    var(--pf-favorite) 80%
+  );
+  transform: skew(-12deg);
+  margin: 0 0.23em 0 0.07em;
+}
+:root[data-theme='kazan'] .pf-add {
+  font-family: var(--pf-heading);
+  font-size: 1.25rem;
+  font-style: italic;
+}
+:root[data-theme='kazan'] .pf-add:not(:focus-visible) {
+  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
+}
+:root[data-theme='denki'] .pf-add {
+  font-family: var(--pf-heading);
+  font-weight: 400;
+  box-shadow: 3px 3px var(--pf-favorite);
+}
+:root[data-theme='denki'] .pf-heading::before {
+  content: '> ';
+  color: var(--primary);
+}
+:root[data-theme='denki'] .pf-heading::after {
+  content: '_';
+  color: var(--pf-favorite);
+}
+:root[data-theme='koma'] .pf-heading {
+  background: linear-gradient(transparent 65%, var(--primary) 65% 91%, transparent 91%);
+}
+:root[data-theme='koma'] .pf-add {
+  font-family: var(--pf-heading);
+  border: 2px solid currentColor;
+  box-shadow: 4px 4px currentColor;
+}
+:root[data-theme='koma'] .pf-favorite {
+  fill: var(--primary);
+  stroke: var(--foreground);
+}
+:root[data-theme='matcha'] .pf-heading {
+  text-decoration: underline;
+  text-decoration-color: var(--primary);
+  text-decoration-thickness: 2px;
+}
+:root[data-theme='sumi'] .pf-heading::after {
+  content: '作品';
+  writing-mode: vertical-rl;
+  display: inline-block;
+  margin-inline-start: 0.4em;
+  margin-left: 0.85rem;
+  padding: 2px;
+  color: var(--primary);
+  font: 700 0.35em/1 sans-serif;
+  border: 1px solid;
+  border-radius: 2px;
+}
+
+@media (max-width: 760px) {
+  html[data-theme]:not([data-theme='yoru']) {
+    & .private .brand .pf-mark {
+      display: inline-block;
+    }
+    & .brand.pf-wordmark {
+      font-size: clamp(1.15rem, 6vw, 1.55rem);
+      gap: 0.3rem;
+    }
+    & .brand .pf-mark {
+      width: 1.55rem;
+      height: 1.55rem;
+    }
+    & .pf-add {
+      font-size: 0.94rem;
+    }
+    & .pf-add svg {
+      width: 18px;
+    }
+  }
+}
