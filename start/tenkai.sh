@@ -18,7 +18,9 @@ if [[ -n "${OWNER_EMAIL:-}" || -n "${OWNER_PASSWORD:-}" ]]; then
 fi
 
 # Si un des deux services s’arrête, redémarrer la paire via le superviseur de la plateforme.
-node ace worker &
+# Le web garde les CPU disponibles. Le worker et ses enfants héritent du même cœur.
+cpu=$(awk '/^Cpus_allowed_list:/{split($2,cores,/[-,]/);print cores[1]}' /proc/self/status)
+taskset -c "$cpu" node ace worker &
 worker=$!
 node bin/server.js &
 web=$!

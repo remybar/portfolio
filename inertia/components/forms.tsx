@@ -41,10 +41,12 @@ export function Dialog({
   )
 }
 export function Tags({
+  label = 'Ajouter un tag',
   values,
   set,
   suggestions,
 }: {
+  label?: string
   values: string[]
   set: (v: string[]) => void
   suggestions: string[]
@@ -72,8 +74,8 @@ export function Tags({
         </button>
       ))}
       <input
-        aria-label="Ajouter un tag"
-        placeholder="Ajouter un tag"
+        aria-label={label}
+        placeholder={label}
         list={suggestionsId}
         value={draft}
         onBlur={() => add(draft)}

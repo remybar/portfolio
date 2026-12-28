@@ -166,6 +166,7 @@ export default function Gallery({
   const filtered = results(lib, filters, options, scope, trash)
   const available = filtered.flatMap((c) => c.members.map((m) => m.id))
   const visibleIds = new Set(available)
+  const blocked = lib.drawings.find((d) => d.replacing && selected?.includes(d.id))
   const hidden = selected?.filter((id) => !visibleIds.has(id)).length || 0
   const cards =
     review && selected
@@ -314,6 +315,7 @@ export default function Gallery({
         <button
           className="work"
           aria-label={title(i)}
+          disabled={!!selected && !i.medium}
           onPointerDown={(e) => {
             held.current = false
             if (!owner || !i.medium || e.pointerType !== 'touch') return
@@ -327,7 +329,7 @@ export default function Gallery({
           onPointerCancel={stopHold}
           onPointerLeave={stopHold}
           onContextMenu={(e) => {
-            if (owner && i.medium) e.preventDefault()
+            if (owner && i.medium && (held.current || e.ctrlKey)) e.preventDefault()
           }}
           onClick={(e) => {
             if (held.current) {
@@ -336,8 +338,7 @@ export default function Gallery({
             }
             if (owner && i.medium && (selected || e.ctrlKey || e.metaKey || e.shiftKey))
               toggle(i.id, e.shiftKey)
-            else if (selected) include(c.members.map((m) => m.id))
-            else visit(i)
+            else if (!selected) visit(i)
           }}
         >
           <span
@@ -753,12 +754,16 @@ export default function Gallery({
             Vider la corbeille
           </button>
         )}
-        {selected && (
+        {selected && !preview && (
           <div className="row selection">
             <strong>
               {selected.length} sélectionné{selected.length > 1 ? 's' : ''}
             </strong>
-            {!!hidden && <span>dont {hidden} masqué(s) par les filtres</span>}
+            {!!hidden && (
+              <span>
+                dont {hidden} masqué{hidden > 1 ? 's' : ''} par les filtres
+              </span>
+            )}
             {!review && <button onClick={() => include(available)}>Tout sélectionner</button>}
             <button
               disabled={!selected.length && !review}
@@ -788,7 +793,13 @@ export default function Gallery({
                 >
                   Modifier la sélection
                 </button>
-                <button disabled={!selected.length} onClick={() => danger(selected)}>
+                {blocked && (
+                  <small>
+                    Corbeille indisponible pendant le remplacement de {title(blocked)} (n°
+                    {blocked.id}).
+                  </small>
+                )}
+                <button disabled={!selected.length || !!blocked} onClick={() => danger(selected)}>
                   Corbeille
                 </button>
               </>

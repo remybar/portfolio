@@ -595,6 +595,7 @@ dialog .cross {
   padding: 0 !important;
 }
 .shell button.choose {
+  transition: none;
   position: absolute;
   top: 0.5rem;
   left: 0.5rem;
@@ -632,7 +633,7 @@ dialog .cross {
   border: 1px solid var(--line);
 }
 .shell:has(.selection) {
-  padding-bottom: 42vh;
+  padding-bottom: 12rem;
 }
 @media (max-width: 600px) {
   .shell .selection {

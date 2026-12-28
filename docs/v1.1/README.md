@@ -126,3 +126,7 @@ bash tests/persistence.sh migration
 bash tests/resources.sh
 bash tests/tenkai.sh
 ```
+
+### Mesure locale du 28 décembre 2026
+
+Sur Docker Desktop, au repos, les deux piles V1 cumulaient environ 397 Mio contre 221 Mio pour la pile mutualisée, PostgreSQL inclus. Sur une grande image seule, le worker partagé a été observé à 194 Mio et 67 % d’un cœur. Pendant l’échantillon des deux lots de trois images, les deux piles cumulaient 489 Mio contre 327 Mio. Le pic mémoire du conteneur worker partagé était de 251 Mio sur ce corpus. L’ordre observé était 1, 2, 1, 2, 1, 2, 1 en incluant la première image seule. Ces chiffres sont des observations locales sur images synthétiques, sans garantie pour des images HEIC très lourdes ou pour le VPS. Sous Tenkai le worker et ses enfants sont affectés à un seul des CPU autorisés par le conteneur.

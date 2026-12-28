@@ -54,3 +54,19 @@ test('Pas de requête sans clé ou sans expéditeur', async () => {
   }
   assert.equal(calls, 0)
 })
+
+test('Une relance de la même alerte conserve sa clé de livraison', async () => {
+  process.env.MAIL_FROM = 'portfolio@example.test'
+  process.env.RESEND_API_KEY = 'test-key'
+  const headers = []
+  for (let n = 0; n < 2; n++)
+    await sendWithResend(
+      message,
+      async (_, init) => {
+        headers.push(init.headers['Idempotency-Key'])
+        return Response.json({ id: 'test-id' })
+      },
+      'delivery-1'
+    )
+  assert.deepEqual(headers, ['delivery-1', 'delivery-1'])
+})

@@ -95,9 +95,10 @@ export async function uploadDrawing(request: IncomingMessage) {
   } = await db.rawQuery("SELECT nextval('drawings_id_seq') AS id")
   const path = join(incoming, id)
   const ticket = await startUpload(key, Number(request.headers['content-length'] || maxBytes))
-  let keepWitness = false
+  let keepWitness = true
   try {
     const file = await open(path, 'wx', 0o600)
+    keepWitness = false
     const data = await receive(request, file)
     const format = await imageFormat(path)
     const result = await db.transaction(async (trx) => {

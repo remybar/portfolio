@@ -321,7 +321,7 @@ try {
   await page
     .locator('.work')
     .nth(0)
-    .click({ modifiers: ['Control'] })
+    .click({ modifiers: ['ControlOrMeta'] })
   await page
     .locator('.work')
     .nth(9)

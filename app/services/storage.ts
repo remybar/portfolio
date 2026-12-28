@@ -118,6 +118,7 @@ export async function consume(trx: Tx, key: string, bytes: number) {
   const reservation = await trx
     .from('upload_reservations')
     .where({ owner_id: ownerId(), key })
+    .whereRaw('expires_at>clock_timestamp()')
     .forUpdate()
     .first()
   check(
@@ -150,12 +151,32 @@ export async function notifyStorage() {
         budget +
         ' octets\n' +
         owners.map((o) => o.domain + ' · ' + (o.originals + o.previews) + ' octets').join('\n')
+      await trx.table('storage_alerts').insert({ threshold, message: text })
+    }
+  })
+  // Une livraison réussie reste acquise en cas de panne au seuil suivant.
+  const pending = await db.from('storage_alerts').whereNull('sent_at').orderBy('threshold')
+  for (const { threshold } of pending) {
+    await db.transaction(async (trx) => {
+      const alert = await trx
+        .from('storage_alerts')
+        .where({ threshold })
+        .whereNull('sent_at')
+        .forUpdate()
+        .skipLocked()
+        .first()
+      if (!alert) return
+      const text = alert.message
+      const subject = text.split('\n')[0]
       if (process.env.MAIL_TRANSPORT === 'test') {
         await mkdir(join(root, 'mail'), { recursive: true })
         await writeFile(join(root, 'mail', 'storage-' + threshold), text, { mode: 0o600 })
-      } else if (!(await sendWithResend({ to, subject, text })))
+      } else if (!(await sendWithResend({ to, subject, text }, fetch, alert.delivery_id)))
         throw Error('Échec envoi alerte stockage')
-      await trx.table('storage_alerts').insert({ threshold })
-    }
-  })
+      await trx
+        .from('storage_alerts')
+        .where({ threshold })
+        .update({ sent_at: trx.raw('now()') })
+    })
+  }
 }

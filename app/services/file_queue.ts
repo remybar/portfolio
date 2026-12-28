@@ -82,7 +82,7 @@ async function processOne() {
         'Génération des aperçus impossible'
       )
       await reservation().update({
-        retry_at: trx.raw("now()+interval '2 seconds' * attempts"),
+        retry_at: trx.raw("clock_timestamp()+interval '2 seconds' * attempts"),
         state: job.attempts === maxAttempts ? 'failed' : 'pending',
       })
       await finishReplacement(trx, job.file_id, false)

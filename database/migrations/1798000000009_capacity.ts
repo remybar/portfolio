@@ -11,7 +11,7 @@ export default class extends BaseSchema {
     ALTER TABLE worker_status ADD COLUMN last_owner integer;
     CREATE TABLE upload_reservations(owner_id integer REFERENCES owners(id), key uuid,
       bytes bigint NOT NULL CHECK(bytes>0),expires_at timestamptz NOT NULL, PRIMARY KEY(owner_id,key));
-    CREATE TABLE storage_alerts(threshold integer PRIMARY KEY, sent_at timestamptz NOT NULL DEFAULT now());
+    CREATE TABLE storage_alerts(threshold integer PRIMARY KEY, delivery_id uuid DEFAULT gen_random_uuid(), message text NOT NULL, sent_at timestamptz);
   `)
     this.defer(async (db) => {
       const files = await db.from('file_jobs').whereNotNull('preview_key')

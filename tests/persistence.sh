@@ -34,7 +34,7 @@ if [ "${1:-}" = portfolios ]; then
   export INVITE_TOKEN=$(compose exec -T web cat /data/private/mail/2-invitation | tail -1 | cut -d'#' -f2)
   node tests/portfolios.mjs "$url"
   for attempt in {1..35}; do
-    if [ "$(sql 'select count(*) from storage_alerts')" = 4 ]; then break; fi
+    if [ "$(sql 'select count(*) from storage_alerts where sent_at is not null')" = 4 ]; then break; fi
     sleep 1
   done
   for threshold in 50 75 90 100; do

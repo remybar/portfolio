@@ -1,6 +1,10 @@
 type Message = { to: string; subject: string; text: string }
 
-export async function sendWithResend(message: Message, request = fetch): Promise<boolean> {
+export async function sendWithResend(
+  message: Message,
+  request = fetch,
+  deliveryId?: string
+): Promise<boolean> {
   const key = process.env.RESEND_API_KEY?.trim()
   const from = process.env.MAIL_FROM?.trim()
   if (!key || !from) return false
@@ -11,6 +15,7 @@ export async function sendWithResend(message: Message, request = fetch): Promise
       redirect: 'error',
       signal: AbortSignal.timeout(10_000),
       headers: {
+        ...(deliveryId ? { 'Idempotency-Key': deliveryId } : {}),
         'Authorization': `Bearer ${key}`,
         'Content-Type': 'application/json',
         'User-Agent': 'portfolio/1.0',

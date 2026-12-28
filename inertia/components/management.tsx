@@ -36,7 +36,9 @@ export function Bulk({ ids, lib, act }: { ids: string[]; lib: Library; act: Chan
         }
       }}
     >
-      <h2>Modifier {ids.length} dessin(s)</h2>
+      <h2>
+        Modifier {ids.length} dessin{ids.length > 1 ? 's' : ''}
+      </h2>
       <label>
         Support
         <select name="medium">
@@ -86,10 +88,10 @@ export function Bulk({ ids, lib, act }: { ids: string[]; lib: Library; act: Chan
       </fieldset>
       <fieldset>
         <legend>Retirer des tags propres</legend>
-        <Tags values={removeTags} set={remove} suggestions={suggestions} />
+        <Tags label="Tag à retirer" values={removeTags} set={remove} suggestions={suggestions} />
       </fieldset>
       <button className="primary" disabled={busy}>
-        Appliquer aux {ids.length} dessins
+        {ids.length === 1 ? 'Appliquer au dessin' : 'Appliquer aux ' + ids.length + ' dessins'}
       </button>
     </form>
   )
